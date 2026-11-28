@@ -79,6 +79,19 @@
         "Düzce": 31,
         "Batman": 22
       }
+    },
+    {
+      "id": "kastamonu-amasya-kirikkale-nevsehir-artvin-2026-11-28",
+      "date": "2026-11-28",
+      "mode": "Çevrimiçi",
+      "total": 154,
+      "provinces": {
+        "Kastamonu": 57,
+        "Amasya": 34,
+        "Kırıkkale": 26,
+        "Nevşehir": 20,
+        "Artvin": 17
+      }
     }
   ]
 }
