@@ -1867,6 +1867,19 @@ footer .footer-page-nav a{display:inline-block;margin:0;color:#d7f2e7;font-size:
     .enet-press-impact:hover,.enet-press-impact:focus-visible{filter:brightness(1.08);transform:translateY(-2px)}
     .enet-press-impact:focus-visible{outline:3px solid #b9f5d0;outline-offset:3px}
     .enet-press-impact .tv-dissemination-copy p{max-width:610px}
+    @media(max-width:1000px){
+      .tv-dissemination.enet-press-impact{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;box-sizing:border-box}
+      .enet-press-impact .tv-dissemination-copy{min-width:0;width:100%}
+      .enet-press-impact .tv-dissemination-kpis{width:100%;max-width:none;min-width:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+      .enet-press-impact .tv-dissemination-kpis>div{min-width:0;box-sizing:border-box;padding:12px 6px}
+      .enet-press-impact .tv-dissemination-kpis span{overflow-wrap:anywhere;line-height:1.25}
+      .enet-press-impact>.arrow{white-space:normal;min-width:0}
+    }
+    @media(max-width:560px){
+      .enet-press-impact .tv-dissemination-kpis{gap:6px}
+      .enet-press-impact .tv-dissemination-kpis b{font-size:clamp(20px,6vw,26px)}
+      .enet-press-impact .tv-dissemination-kpis span{font-size:11px}
+    }
   </style>
 
   <div class="impact-v2-summary impact-areas">
