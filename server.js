@@ -1146,6 +1146,12 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
+["2026-12-05","Yönetim paneli ve mobil gezinme sadeleştirildi","Yönetim paneli Özet, Eğitimler, Ziyaretçiler, Medya ve Basın ile Raporlar olmak üzere beş sekmeye ayrıldı. Eğitim toplamları özetin başına, tarih filtreleri ilgili bölümlere ve seyrek kullanılan göstergeler ayrıntılara taşındı."],
+["2026-12-05","Alt sayfalarda izinli ziyaretçi ölçümü başlatıldı","Ölçüm, ziyaretçinin izniyle Eğitim Arşivi, Yeşil Rehber, E-Merkez, Basın, COP31 ve galerilerde de başlatıldı. Geçmişte yalnızca ana sayfadan toplanan kayıtlar ayrı işaretleniyor; ölçülmemiş alt sayfa ziyaretleri geriye dönük eklenmedi."],
+["2026-12-05","Ziyaretçi dönemleri ve mobil grafik düzeltildi","Rapor dönemleri Türkiye saatine göre hesaplanıyor; geçmiş tarih seçiminde anlık aktif ziyaretçi göstergesi gizleniyor. Mobil grafik günlük, haftalık veya aylık özetler sunuyor; günlük CSV çıktısı korundu."],
+["2026-12-05","Eğitim sayımı ve dışa aktarma doğrulandı","Ortak oturumlardaki il katılımları ayrıştırılarak çift sayım düzeltildi. Oturum ve il düzeyinde ayrı CSV çıktıları eklendi; 42 oturum ve 62 il için iki çıktı da ayrı ayrı 2.806 katılımcıyla doğrulandı. Ayrıntılı rapora mobil kart görünümü ile il, tarih ve eğitim türü filtreleri eklendi."],
+["2026-12-05","Basın envanteri, YouTube ve teknik SEO raporları eşitlendi","Yönetim paneli ile kamuya açık Basında e-NetCoM sayfası aynı 82 basın kaydını kullanıyor. YouTube göstergelerinde veri tarihi ve eksik seriler belirtiliyor. Teknik SEO raporunun veri okuma hatası giderildi; Word, Excel, PDF/yazdır ve SEO çıktıları kontrol edildi."],
+["2026-12-05","Mobil site ve eğitim afişleri düzenlendi","Dar ekranlarda menü, dil düğmeleri, etki kartları ve paneldeki tarih alanları düzeltildi. Malatya, Erzurum, Van ve Trabzon afişleri ile ortak çevrimiçi eğitimlerin afişleri ilgili illerin Program Akışı bağlantılarına yerleştirildi. Fotoğrafı olmayan kayıtlarda fotoğraf bağlantısı gizlendi; mevcut afişler erişilebilir kaldı."],
 ["2026-11-06","Mardin eğitimi ve güncel eğitim istatistikleri","6 Kasım 2026 Mardin Prof. Dr. Necmettin Erbakan Anadolu Lisesinde 47 katılımcılı yüz yüze eğitim tamamlandı. Güncel toplam 33 eğitim, 39 il ve 1.936 katılımcı. Eğitimler sayfası, harita ve fotoğraf arşivi güncellendi."],
 ["2026-11-04","Diyarbakır yüz yüze eğitimi","4 Kasım 2026 Diyarbakır Ali Emiri Anadolu Lisesinde 91 katılımcıyla yüz yüze eğitim tamamlandı; eğitim haritası ve fotoğraf arşivine eklendi."],
 ["2026-11-06","Kamu spotu yayın tespiti 130 oldu","VİA yayın takibinde tespit edilen toplam televizyon yayını 101’den 130’a yükseldi. Ana sayfa, Çıktılar ve yönetim paneli güncellendi. Kanal sayısı 7 olarak korundu."],
@@ -1252,6 +1258,12 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
+["2026-12-05","Admin dashboard and mobile navigation simplified","The dashboard was grouped into five tabs: Overview, Training, Visitors, Media and Press, and Reports. Training totals were brought to the top of the overview, date filters kept in the relevant sections, and less-used metrics moved into detail views."],
+["2026-12-05","Consent-based visitor measurement extended beyond the homepage","Visitor measurement was extended, subject to consent, to the Training Archive, Green Guide, E-Centre, Press, COP31 and galleries. Historical homepage-only records are marked separately; previously unmeasured page visits were not backfilled."],
+["2026-12-05","Visitor reporting periods and mobile chart corrected","Reporting periods follow Türkiye time, and the live visitor indicator is hidden for historical selections. The mobile chart provides daily, weekly or monthly summaries while the daily CSV remains available."],
+["2026-12-05","Training counts and exports validated","Province attendance in shared sessions was separated to eliminate double counting. Separate session-level and province-level CSVs independently reconciled to 2,806 participants across 42 sessions and 62 provinces. The detailed report gained a mobile card layout and province, date and training-type filters."],
+["2026-12-05","Press inventory, YouTube and technical SEO reports aligned","The admin dashboard and public press archive now draw on the same 82 press records. The YouTube figures show the data timestamp and identify missing series. A data-reading issue in the technical SEO report was resolved, and Word, Excel, print/PDF and SEO outputs were checked."],
+["2026-12-05","Mobile site layout and training posters updated","The menu, language controls, impact cards and dashboard date fields were corrected on narrow screens. Posters for Malatya, Erzurum, Van and Trabzon and for shared online sessions were linked from the relevant provinces’ Programme entries. Photo links are hidden where no photos exist, while available posters remain accessible."],
 ["2026-11-06","Public service spot broadcasts reach 130","VİA monitoring now records 130 television broadcasts of two e-NetCoM public service spots, up from 101. The homepage, Outputs page and admin dashboard were updated; the seven-channel count remains unchanged."],
 ["2026-11-06","Mardin training and education statistics updated","Added the 6 November face-to-face training at Prof. Dr. Necmettin Erbakan Anatolian High School in Mardin with 47 participants. Current totals: 33 training sessions, 39 provinces and 1,936 participants."],
 ["2026-11-04","Diyarbakır training added","Recorded the 4 November face-to-face training at Ali Emiri Anatolian High School with 91 participants."],
@@ -1366,20 +1378,38 @@ function docxToc(en=false){
  '<w:p><w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r><w:r><w:instrText xml:space="preserve"> TOC \\o "1-2" \\h \\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>'+xmlEscape(fallback)+'</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>';
 }
 function releaseLabel(date,lang){
- if(lang==="en"){if(date==="2026-10-04")return "4 OCTOBER 2026";if(date==="2026-10")return "OCTOBER 2026";if(date==="2026-09")return "SEPTEMBER 2026";}
- if(date==="2026-10-04")return "4 EKİM 2026";if(date==="2026-10")return "EKİM 2026";if(date==="2026-09")return "EYLÜL 2026";return date;
+ if(/^\d{4}-\d{2}-\d{2}$/.test(date)){
+  const locale=lang==="en"?"en-GB":"tr-TR";
+  return new Intl.DateTimeFormat(locale,{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})
+   .format(new Date(date+"T00:00:00Z")).toLocaleUpperCase(locale);
+ }
+ if(lang==="en"){if(date==="2026-10")return "OCTOBER 2026";if(date==="2026-09")return "SEPTEMBER 2026";}
+ if(date==="2026-10")return "EKİM 2026";if(date==="2026-09")return "EYLÜL 2026";return date;
+}
+function releaseReportNotes(lang){
+ return [...(lang==="en"?RELEASE_NOTES_EN:RELEASE_NOTES)].sort((a,b)=>b[0].localeCompare(a[0]));
+}
+function releaseReportPeriod(notes,lang){
+ const months=[...new Set(notes.map(([date])=>date.slice(0,7)))].sort();
+ if(!months.length)return "";
+ const label=(month,year)=>new Intl.DateTimeFormat(lang==="en"?"en-GB":"tr-TR",{
+  month:"long",...(year?{year:"numeric"}:{}),timeZone:"UTC"
+ }).format(new Date(month+"-01T00:00:00Z"));
+ const first=months[0],last=months.at(-1);
+ if(first===last)return label(first,true);
+ return label(first,first.slice(0,4)!==last.slice(0,4))+" – "+label(last,true);
 }
 function buildReleaseNotesDocx(lang="tr"){
- const en=lang==="en", notes=en?RELEASE_NOTES_EN:RELEASE_NOTES;
+ const en=lang==="en", notes=releaseReportNotes(lang);
  const now=new Date();
  const date=now.toLocaleDateString(en?"en-GB":"tr-TR",{day:"2-digit",month:"long",year:"numeric",timeZone:"Europe/Istanbul"});
  const time=now.toLocaleTimeString(en?"en-GB":"tr-TR",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Europe/Istanbul"});
  const areas=new Set(notes.map(x=>x[1])).size;
  const months=new Set(notes.map(x=>x[0].slice(0,7))).size;
  const T=en?{
-  title:"DEVELOPMENT & RELEASE REPORT",sub:"Project Development History",report:"REPORT INFORMATION",date:"Report date",time:"Report time",zone:"Time zone",zonev:"Türkiye (UTC+3)",status:"Document status",statusv:"Current as of generation time",summary:"EXECUTIVE SUMMARY",summaryText:"This report documents the development history of the e-NetCoM website and management environment from its initial implementation through the current release. It consolidates site architecture, analytics, reporting, multilingual, mobile UX, SEO, media, infrastructure and quality improvements into a single institutional record.",overview:"DEVELOPMENT OVERVIEW",recent:"LATEST UPDATES",chrono:"CHRONOLOGICAL DEVELOPMENT RECORD",areas:"WORK AREAS",about:"DOCUMENT NOTES",aboutText:"This document is generated by the e-NetCoM Management Centre from the maintained release-note dataset. The report date and time reflect the moment the file is generated. Future registered improvements will appear in subsequent exports.",records:"development records",months:"months of development",work:"work areas",period:"REPORTING PERIOD",periodv:"September – October 2026",prepared:"Prepared by",preparedv:"e-NetCoM Management Centre",coverText:"Institutional record of the platform’s development, reporting, analytics, SEO, mobile experience and quality improvements."
+  title:"DEVELOPMENT & RELEASE REPORT",sub:"Project Development History",report:"REPORT INFORMATION",date:"Report date",time:"Report time",zone:"Time zone",zonev:"Türkiye (UTC+3)",status:"Document status",statusv:"Current as of generation time",summary:"EXECUTIVE SUMMARY",summaryText:"This report documents the development history of the e-NetCoM website and management environment from its initial implementation through the current release. It consolidates site architecture, analytics, reporting, multilingual, mobile UX, SEO, media, infrastructure and quality improvements into a single institutional record.",overview:"DEVELOPMENT OVERVIEW",recent:"LATEST UPDATES",chrono:"CHRONOLOGICAL DEVELOPMENT RECORD",areas:"WORK AREAS",about:"DOCUMENT NOTES",aboutText:"This document is generated by the e-NetCoM Management Centre from the maintained release-note dataset. The report date and time reflect the moment the file is generated. Future registered improvements will appear in subsequent exports.",records:"development records",months:"months of development",work:"work areas",period:"REPORTING PERIOD",periodv:releaseReportPeriod(notes,lang),prepared:"Prepared by",preparedv:"e-NetCoM Management Centre",coverText:"Institutional record of the platform’s development, reporting, analytics, SEO, mobile experience and quality improvements."
  }:{
-  title:"GELİŞTİRME VE SÜRÜM RAPORU",sub:"Proje Geliştirme Tarihçesi",report:"RAPOR BİLGİLERİ",date:"Rapor tarihi",time:"Rapor saati",zone:"Saat dilimi",zonev:"Türkiye (UTC+3)",status:"Doküman durumu",statusv:"Oluşturulma anı itibarıyla güncel",summary:"YÖNETİCİ ÖZETİ",summaryText:"Bu rapor, e-NetCoM web sitesi ve yönetim ortamının ilk kurulumundan mevcut sürüme kadar gerçekleştirilen geliştirme çalışmalarını kurumsal bir kayıt halinde sunar. Site mimarisi, analitik, raporlama, çok dillilik, mobil kullanıcı deneyimi, SEO, medya, altyapı ve kalite geliştirmeleri tek dokümanda kronolojik olarak bir araya getirilmiştir.",overview:"GELİŞİM ÖZETİ",recent:"SON GÜNCELLEMELER",chrono:"KRONOLOJİK GELİŞTİRME KAYDI",areas:"ÇALIŞMA ALANLARI",about:"DOKÜMAN HAKKINDA",aboutText:"Bu doküman e-NetCoM Yönetim Merkezi tarafından tutulan sürüm notu veri setinden oluşturulur. Rapor tarihi ve saati dosyanın üretildiği anı gösterir. Kayda eklenen yeni geliştirmeler sonraki rapor çıktılarında yer alır.",records:"geliştirme kaydı",months:"aylık geliştirme süreci",work:"çalışma alanı",period:"RAPOR DÖNEMİ",periodv:"Eylül – Ekim 2026",prepared:"Hazırlayan",preparedv:"e-NetCoM Yönetim Merkezi",coverText:"Platformun geliştirme, raporlama, analitik, SEO, mobil deneyim ve kalite çalışmalarını bir araya getiren kurumsal gelişim kaydı."
+  title:"GELİŞTİRME VE SÜRÜM RAPORU",sub:"Proje Geliştirme Tarihçesi",report:"RAPOR BİLGİLERİ",date:"Rapor tarihi",time:"Rapor saati",zone:"Saat dilimi",zonev:"Türkiye (UTC+3)",status:"Doküman durumu",statusv:"Oluşturulma anı itibarıyla güncel",summary:"YÖNETİCİ ÖZETİ",summaryText:"Bu rapor, e-NetCoM web sitesi ve yönetim ortamının ilk kurulumundan mevcut sürüme kadar gerçekleştirilen geliştirme çalışmalarını kurumsal bir kayıt halinde sunar. Site mimarisi, analitik, raporlama, çok dillilik, mobil kullanıcı deneyimi, SEO, medya, altyapı ve kalite geliştirmeleri tek dokümanda kronolojik olarak bir araya getirilmiştir.",overview:"GELİŞİM ÖZETİ",recent:"SON GÜNCELLEMELER",chrono:"KRONOLOJİK GELİŞTİRME KAYDI",areas:"ÇALIŞMA ALANLARI",about:"DOKÜMAN HAKKINDA",aboutText:"Bu doküman e-NetCoM Yönetim Merkezi tarafından tutulan sürüm notu veri setinden oluşturulur. Rapor tarihi ve saati dosyanın üretildiği anı gösterir. Kayda eklenen yeni geliştirmeler sonraki rapor çıktılarında yer alır.",records:"geliştirme kaydı",months:"aylık geliştirme süreci",work:"çalışma alanı",period:"RAPOR DÖNEMİ",periodv:releaseReportPeriod(notes,lang),prepared:"Hazırlayan",preparedv:"e-NetCoM Yönetim Merkezi",coverText:"Platformun geliştirme, raporlama, analitik, SEO, mobil deneyim ve kalite çalışmalarını bir araya getiren kurumsal gelişim kaydı."
  };
  let body="";
  body+=docxP("e-NetCoM",{align:"center",bold:true,color:"176B52",size:54,before:620,after:120});
@@ -1564,7 +1594,7 @@ function buildAnalyticsPrintHtml(range="30d",fromDate="",toDate=""){
  return printShell("e-NetCoM Analitik Değerlendirme Raporu","",body);
 }
 function buildReleasePrintHtml(lang="tr"){
- const en=lang==="en",notes=en?RELEASE_NOTES_EN:RELEASE_NOTES,title=en?"DEVELOPMENT & RELEASE REPORT":"GELİŞTİRME VE SÜRÜM RAPORU",sub=en?"Project Development History":"Proje Geliştirme Tarihçesi",period=en?"September – October 2026":"Eylül – Ekim 2026";
+ const en=lang==="en",notes=releaseReportNotes(lang),title=en?"DEVELOPMENT & RELEASE REPORT":"GELİŞTİRME VE SÜRÜM RAPORU",sub=en?"Project Development History":"Proje Geliştirme Tarihçesi",period=releaseReportPeriod(notes,lang);
  let body='<div class="page"><div class="top"></div><div class="brand">e-NetCoM</div><div class="network">ENVIRONMENTAL COMMUNICATION AND MEDIA NETWORK</div><div class="title">'+title+'</div><div class="subtitle">'+sub+'</div><div class="period">'+(en?"REPORTING PERIOD":"RAPOR DÖNEMİ")+'<br><span style="color:#173f34;font-size:18px">'+period+'</span></div><div class="stats">'+notes.length+' '+(en?"development records":"geliştirme kaydı")+' &nbsp; • &nbsp; '+new Set(notes.map(x=>x[1])).size+' '+(en?"work areas":"çalışma alanı")+'</div></div>';
  body+='<main class="content"><h1>'+(en?"Latest Updates":"Son Güncellemeler")+'</h1>'+notes.slice(0,8).map(([,a,n])=>'<div class="entry"><b>• '+printEsc(a)+' — </b>'+printEsc(n)+'</div>').join("")+'<h1 style="margin-top:28px">'+(en?"Chronological Development Record":"Kronolojik Geliştirme Kaydı")+'</h1>';
  let last="";for(const [d,a,n] of notes){if(d!==last){body+='<div class="date">'+printEsc(releaseLabel(d,en?"en":"tr"))+'</div>';last=d;}body+='<div class="entry"><b>• '+printEsc(a)+' — </b>'+printEsc(n)+'</div>';}body+='</main>';
