@@ -940,5 +940,11 @@
       "name": "gorsel.jpeg",
       "type": "file"
     }
+  ],
+  "malatya": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
   ]
 }
