@@ -92,6 +92,19 @@
         "Nevşehir": 20,
         "Artvin": 15
       }
+    },
+    {
+      "id": "bitlis-elazig-karabuk-kars-tokat-2026-12-05",
+      "date": "2026-12-05",
+      "mode": "Çevrimiçi",
+      "total": 147,
+      "provinces": {
+        "Bitlis": 25,
+        "Elazığ": 23,
+        "Karabük": 28,
+        "Kars": 37,
+        "Tokat": 34
+      }
     }
   ]
 }
