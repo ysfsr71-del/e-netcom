@@ -75,6 +75,23 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
 .traffic-legend i{display:inline-block;width:9px;height:9px;background:#64e0a7;border-radius:3px;margin-right:5px}
 .traffic-legend i.traffic-event-key{background:#f6c76e;border-radius:50%}
 @media(max-width:650px){.traffic-summary b{font-size:16px}.traffic-selected{display:block}.traffic-selected strong{display:block;text-align:left;margin-top:5px;font-size:17px}#chart{height:210px}.traffic-tools{gap:6px}.traffic-toggle button,.traffic-action{padding:9px 8px}}
+
+#chart{gap:0}
+#chart .traffic-col{min-width:44px;}
+#chart .traffic-bar{width:75%}
+#chart .traffic-missing .traffic-bar{background:none;border-bottom:2px dashed #93b4a5}
+.traffic-plot{overscroll-behavior-inline:contain}
+.traffic-toggle button,.traffic-action,.admin-details summary{min-height:44px}
+.admin-details{margin-top:12px}
+.admin-details summary{cursor:pointer;align-content:center;line-height:1.4;font-weight:650;color:#d3ebdf}
+.admin-details summary:focus-visible,.traffic-plot:focus-visible{outline:2px solid #88e9b8;outline-offset:2px}
+.analytics-coverage{margin:12px 0;line-height:1.6;overflow-wrap:anywhere}
+.analytics-live{margin-top:8px;font-size:13px}
+.analytics-live strong{color:#a7e4c5}
+.traffic-overview{display:none}
+@media(max-width:650px){.traffic-overview:not(:empty){display:flex;height:42px;align-items:end;gap:2px;margin:8px 0;border-bottom:1px solid #29483a}.traffic-overview span{flex:1;background:#58c996;border-radius:2px 2px 0 0;min-height:2px}.traffic-overview .missing{background:none;border-bottom:2px dashed #93b4a5}}
+#coverageWarning:not(:empty),#trafficCoverageWarning:not(:empty){color:#f6c76e;margin-top:5px}
+@media(max-width:420px){.traffic-tools .traffic-action{flex:1 0 auto}.traffic-summary>div{padding:8px}}
 </style>
 <style id="education-admin-styles">
 .education-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
@@ -248,10 +265,10 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
     <h3>Site trafiği <span id="overviewPeriod">Son 30 gün</span></h3>
     <section class="grid" id="cards">
     <div class="card"><div class="kpi-icon" aria-hidden="true">→</div><div class="label">Toplam ziyaret (oturum)</div><div class="num" id="visits">—</div><div class="small">Seçili dönem</div></div>
-    <div class="card"><div class="kpi-icon">◉</div><div class="label">Tekil ziyaretçi</div><div class="num" id="unique">—</div><div class="small">Anonim ziyaretçi kimliği</div></div>
-    <div class="card"><div class="kpi-icon">●</div><div class="label">Şu anda aktif ziyaretçi</div><div class="num" id="active">—</div><div class="small">Canlı durum</div></div>
-    <div class="card"><div class="kpi-icon">◷</div><div class="label">Ort. oturum</div><div class="num" id="duration">—</div><div class="small">Kapanış verilerine göre</div></div>
+    <div class="card"><div class="kpi-icon">◉</div><div class="label">Tekil ziyaretçi</div><div class="num" id="unique">—</div><div class="small">Yaklaşık · anonim tarayıcı kimliği</div></div>
+    <div class="card"><div class="kpi-icon">◷</div><div class="label">Tahmini ort. oturum süresi</div><div class="num" id="duration">—</div><div class="small" id="durationSample">Yalnızca kapanışı kaydedilen oturumlar</div></div>
   </section>
+  <div class="analytics-coverage small"><div id="overviewCoverage"></div><div id="coverageWarning" role="status"></div><div class="analytics-live" id="liveMetric" hidden>Şu anda aktif anonim kimlik: <strong id="active">—</strong> <span>· Son 5 dakika, seçili dönemden bağımsız. <span id="liveAsOf"></span></span></div></div>
   </section>
   <div class="overview-block" aria-label="Kısayollar">
     <h3>Kısayollar</h3>
@@ -279,13 +296,13 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
 <div class="card dashboard-inline-action"><div><h3>İl il katılım dökümü</h3><p class="small">Tarih, eğitim türü, il katılımı ve ortak oturum toplamı.</p></div><a class="ghost" href="/egitim-raporu.html" target="_blank" rel="noopener">Eğitim raporunu aç ↗</a></div>
   </div>
   <div class="dashboard-panel" id="panel-ziyaretciler" role="tabpanel" aria-labelledby="tab-ziyaretciler" tabindex="0" hidden>
-<div class="section-intro"><h2>Ziyaretçi analizi</h2><p>Trafiğin günlere, kaynaklara, cihazlara ve bölümlere dağılımı.</p></div>
+<div class="section-intro"><h2>Ziyaretçi analizi</h2><p>Trafiğin zamana, kaynaklara, cihazlara ve bölümlere dağılımı.</p></div>
 <section class="traffic-layout">
-    <div class="card traffic-card"><div class="traffic-meta"><div><div class="section-title"><span class="ico">⌁</span><h2>Günlük ziyaret trafiği</h2></div><div class="small" id="trafficRangeLabel">Seçili dönemde kaydedilen günlük ziyaretler</div></div><div class="traffic-big">Bir güne dokunarak ayrıntıya bakın</div></div>
-<div class="traffic-tools"><div class="traffic-toggle" role="group" aria-label="Grafik dönemi"><button type="button" data-traffic-range="7d">7 gün</button><button type="button" data-traffic-range="30d" class="selected">30 gün</button><button type="button" data-traffic-range="90d">90 gün</button></div><div class="traffic-toggle" role="group" aria-label="Grafik türü"><button type="button" data-traffic-type="bar" class="selected">Sütun</button><button type="button" data-traffic-type="line">Çizgi</button></div><button class="traffic-action" type="button" id="trafficCsv">CSV ↓</button><button class="traffic-action" type="button" id="trafficPng">PNG ↓</button></div>
+    <div class="card traffic-card"><div class="traffic-meta"><div><div class="section-title"><span class="ico">⌁</span><h2>Ziyaret trafiği</h2></div><div class="small" id="trafficRangeLabel" role="status">Seçili dönemde kaydedilen oturumlar</div><div class="small" id="trafficCoverageWarning"></div></div></div>
+<div class="traffic-tools"><div class="traffic-toggle" role="group" aria-label="Grafik dönemi"><button type="button" data-traffic-range="7d">7 gün</button><button type="button" data-traffic-range="30d" class="selected">30 gün</button><button type="button" data-traffic-range="90d">90 gün</button></div><div class="traffic-toggle" role="group" aria-label="Grafik türü"><button type="button" data-traffic-type="bar" class="selected">Sütun</button><button type="button" data-traffic-type="line">Çizgi</button></div><button class="traffic-action" type="button" id="trafficCsv">Günlük CSV ↓</button><button class="traffic-action" type="button" id="trafficPng">Grafik PNG ↓</button></div>
 <div class="traffic-summary"><div><span>Toplam oturum</span><b id="trafficTotal">—</b></div><div><span>Günlük ortalama</span><b id="trafficAverage">—</b></div><div><span>En yoğun gün</span><b id="trafficPeak">—</b></div></div>
-<div class="traffic-selected" id="trafficSelected" aria-live="polite"><span>Gün seçin</span><strong>Grafik üzerinde bir güne gelin veya dokunun</strong></div>
-<div class="traffic-plot"><div class="chart" id="chart" role="group" aria-label="Günlük oturum grafiği"></div></div><div class="traffic-legend"><span><i></i> Oturum</span><span><i class="traffic-event-key"></i> Proje etkinliği</span><span>Kampanya tarihleri doğrulandığında işaretlenir.</span></div></div>
+<div class="traffic-selected" id="trafficSelected" aria-live="polite"><span>Dönem seçin</span><strong>Grafikte bir sütuna dokunun</strong></div>
+<div id="trafficOverview" class="traffic-overview" aria-hidden="true"></div><div class="small" id="trafficScrollHelp">Dönem ayrıntısı için bir alan seçin. Gerektiğinde grafiği yana kaydırın.</div><div class="traffic-plot" tabindex="0" role="region" aria-label="Kaydırılabilir trafik grafiği" aria-describedby="trafficScrollHelp"><div class="chart" id="chart" role="group" aria-label="Oturum grafiği"></div></div><div class="traffic-legend"><span><i></i> Oturum</span><span><i class="traffic-event-key"></i> Proje etkinliği</span><span>Kampanya tarihleri doğrulandığında işaretlenir.</span></div></div>
 </section>
 <section class="card" id="expandedAnalytics" style="margin-top:14px">
 <h2>Ayrıntılı trafik göstergeleri</h2>
@@ -294,22 +311,22 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
 <h3>📊 Önceki eşit dönemle karşılaştırma</h3>
 <div class="small" id="comparisonDates">Karşılaştırma yükleniyor…</div>
 <div class="grid" id="comparisonMetrics" style="margin-top:10px"></div>
-<div class="small">Değişim oranları önceki döneme göredir. Eksik geçmiş kayıtları gerçek düşüş olarak yorumlamayın.</div>
+<div class="small" id="comparisonNote">Değişim oranları önceki döneme göredir.</div>
 </div>
+<details class="admin-details"><summary>Ölçüm ayrıntıları ve olay türleri</summary>
 <div class="grid" style="margin:16px 0">
 <div class="card"><div class="label">Sayfa görüntüleme</div><div class="num" id="extraPageviews">—</div><div class="small">Kaydedilen pageview olayları</div></div>
 <div class="card"><div class="label">Ziyaret başına sayfa</div><div class="num" id="extraPagesPerVisit">—</div><div class="small">Sayfa görüntüleme / oturum</div></div>
 <div class="card"><div class="label">Ziyaretçi başına oturum</div><div class="num" id="extraSessionsPerVisitor">—</div><div class="small">Anonim kimlik bazlı</div></div>
 <div class="card"><div class="label">Aynı dönemde tekrar gelen</div><div class="num" id="extraReturning">—</div><div class="small">Birden fazla oturumu kaydedilen anonim kimlik</div></div>
 </div>
-<div class="small">Not: Tek sayfalı oturum payı, gerçek hemen çıkma oranı değildir. Arama sorguları, şehir ve ülke bilgisi veya Core Web Vitals geçmiş olaylardan türetilemez; bu alanlar ayrı veri kaynağı gerektirir.</div>
+<div class="grid"><div class="card"><h3>Kaydedilen olay türleri</h3><div id="extraInteractions"></div></div><div class="card"><h3>Tek sayfalı oturum payı</h3><div class="num" id="extraSinglePage">—</div><div class="small">Sayfa görüntülemesi olan oturumlar içinde; hemen çıkma oranı değildir.</div></div></div>
+<div class="small" style="margin-top:10px">Tek sayfalı oturum payı, gerçek hemen çıkma oranı değildir. Arama sorguları, şehir ve ülke bilgisi veya Core Web Vitals geçmiş olaylardan türetilemez; bu alanlar ayrı veri kaynağı gerektirir.</div></details>
 <div class="grid" style="margin-top:15px">
 <div class="card"><h3>En çok görüntülenen sayfalar (birleştirilmiş)</h3><div id="extraPages"></div></div>
 <div class="card"><h3>Oturumların giriş sayfaları (birleştirilmiş)</h3><div id="extraEntryPages"></div></div>
-<div class="card"><h3>Trafik kaynakları (UTM + yönlendiren)</h3><div id="extraSources"></div><h4 style="margin:20px 0 8px">Sosyal medya platformları</h4><div id="extraSocialPlatforms"></div><p class="small">UTM kaynakları önceliklidir; yönlendiren adresi bulunmayan ziyaretler doğrudan / bilinmiyor grubunda kalır.</p></div>
-<div class="card"><h3>Kaydedilen etkileşim türleri</h3><div id="extraInteractions"></div></div>
+<div class="card"><h3>Trafik kaynakları (UTM + yönlendiren)</h3><div id="extraSources"></div><p class="small">Kampanya etiketi (UTM) varsa önceliklidir. Adres bilgisi olmayanlar doğrudan / bilinmiyor grubundadır.</p><details class="admin-details"><summary>Platform ve yönlendiren site ayrıntıları</summary><h4>Sosyal medya platformları</h4><div id="extraSocialPlatforms"></div><h4>Yönlendiren siteler</h4><div class="list" id="referrers"></div></details></div>
 <div class="card"><h3>Proje içerikleriyle etkileşim</h3><div class="small" style="margin-bottom:10px">Seçili dönemde kaydedilen olaylar · görüntüleme, tıklama, indirme ve tekil ziyaretçi ayrı gösterilir. Eski kayıtlar yalnızca açıkça eşleşen bölüm/URL üzerinden sınıflandırılır.</div><div id="extraProjects"></div></div>
-<div class="card"><h3>Tek sayfa oturum payı</h3><div class="num" id="extraSinglePage">—</div><div class="small">Sayfa görüntülemesi olan oturumlar içinde; hemen çıkma oranı değildir</div></div>
 </div>
 </section>
 <section class="three">
@@ -317,8 +334,7 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
     <div class="card"><h2>Diller</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">Oturum başlangıçlarına göre.</div><div class="list" id="languages"></div></div>
     <div class="card"><h2>Cihazlar</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">Oturum başlangıçlarına göre.</div><div class="list" id="devices"></div></div>
   </section>
-<div class="card standalone-sources"><h2>Başlıca yönlendiren siteler</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">Oturum başlangıçlarına göre.</div><div class="list" id="referrers"></div></div>
-<section class="card map-card" style="margin-top:14px"><div class="section-title"><span class="ico">⌖</span><h2>Türkiye · İl bazlı ilgi</h2></div><div class="small" style="margin-top:-8px;margin-bottom:14px">81 il haritasında açılan il detayları. Renk yoğunluğu etkileşim miktarını gösterir. Haritadan veya listeden bir il seçebilirsiniz.</div><div class="map-layout"><div><div class="admin-map" id="adminMap">Harita yükleniyor…</div><div class="map-tip" id="adminMapTip"><span class="desktop-map-tip">Bir ilin üzerine gelerek etkileşim sayısını görüntüleyin.</span><span class="mobile-map-tip">Haritada bir ile dokunarak etkileşim sayısını görüntüleyin.</span></div></div><div><input class="province-search" id="provinceSearch" type="search" placeholder="İl ara…" autocomplete="off"/><div class="list province-card" id="provinceViews"></div></div></div></section>
+<section class="card map-card" style="margin-top:14px"><div class="section-title"><span class="ico">⌖</span><h2>Türkiye · İl detayına tıklamalar</h2></div><div class="small" style="margin-top:-8px;margin-bottom:14px">Bir il detayının kaç kez açıldığını gösterir. Ziyaretçinin bulunduğu ili veya tekil kişi sayısını göstermez. Haritadan veya listeden bir il seçebilirsiniz.</div><div class="map-layout"><div><div class="admin-map" id="adminMap">Harita yükleniyor…</div><div class="map-tip" id="adminMapTip"><span class="desktop-map-tip">Bir ilin üzerine gelerek tıklama sayısını görüntüleyin.</span><span class="mobile-map-tip">Haritada bir ile dokunarak tıklama sayısını görüntüleyin.</span></div></div><div><input class="province-search" id="provinceSearch" type="search" placeholder="İl ara…" autocomplete="off"/><div class="list province-card" id="provinceViews"></div></div></div></section>
 <section class="content-performance"><div class="card"><h2>En çok açılan videolar</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">Video ve oynatma kontrolleri.</div><div class="list" id="videoOpens"></div></div><div class="card"><h2>İndirilen içerikler</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">PDF, program ve indirilebilir içerik etkileşimleri.</div><div class="list" id="downloads"></div></div><div class="card ecenter-card"><div class="kpi-icon">⌕</div><h2>e-Merkez kullanımı</h2><div class="num" id="eCenterInteractions">—</div><div class="small">e-Merkez alanındaki toplam etkileşim</div></div></section>
 <div class="note">Bu panel anonim site etkileşimleri üzerinden çalışır. IP adresi kaydedilmez. Tekil ziyaretçi ölçümü tarayıcıdaki anonim ziyaretçi kimliğine dayanır ve yaklaşık bir metriktir.</div>
   </div>
@@ -326,7 +342,7 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
 <div class="section-intro"><h2>Medya ve basın</h2><p>Basın kayıtlarını, kamu spotu yayınlarını ve YouTube erişimini ayrı ayrı görün.</p></div>
 <section class="card" id="pressArchiveDashboard" style="margin-top:14px">
  <div class="section-title"><span class="ico">📰</span><h2>Basın ve bağımsız görünürlük arşivi</h2></div>
- <p class="small">Kaynak: e-NetCoM ekran görüntülü bağımsız görünürlük raporu (Aralık 2024–12 Kasım 2026) ve sonradan eklenen haberler. Kayıt sayısı, özgün haber sayısı veya doğrulanmış canlı bağlantı sayısı değildir.</p>
+ <p class="small">Kapsam: Basında Biz sayfasıyla ortak arşiv. Rapordan ve sonradan yapılan taramalardan derlenen kaynak kayıtları, aynı haberin farklı yayınlarını içerebilir. Bu liste tüm basın görünürlüğünü veya doğrulanmış canlı bağlantı sayısını göstermez.</p>
  <div id="pressReportSummary" class="education-stats" style="margin:16px 0"></div>
 <div class="toolbar" style="margin:10px 0 16px"><strong>Basın sayfasında görüntüle:</strong><a class="ghost" href="/basinda.html#press-archive" target="_blank" rel="noopener" style="text-decoration:none">Tüm kayıtlar ↗</a><a class="ghost" href="/basinda.html#ulusal" target="_blank" rel="noopener" style="text-decoration:none">Ulusal basın ↗</a><a class="ghost" href="/basinda.html#yerel" target="_blank" rel="noopener" style="text-decoration:none">Yerel basın ↗</a><a class="ghost" href="/basinda.html#tvTitle" target="_blank" rel="noopener" style="text-decoration:none">Kamu spotları ↗</a></div>
  <div class="press-filters" aria-label="Basın arşivi filtreleri">
@@ -364,7 +380,7 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
     <div class="report-hub">
 <div class="report-type"><h3>🎓 Detaylı Eğitim ve İl Katılım Raporu</h3><p>İl, tarih, eğitim türü, yer, ortak oturum toplamı ve her ilin ayrı katılımcı sayısı. Ortak eğitimler tek oturum olarak sayılır.</p><div class="report-actions"><a class="ghost primary-report" href="/egitim-raporu.html" target="_blank" rel="noopener" style="text-decoration:none">RAPORU AÇ / CSV / PDF</a></div></div>
 <div class="report-type"><h3>📊 Analitik Değerlendirme</h3><p>Seçili dönemin verilerini grafikler ve yönetici değerlendirmeleriyle sunar.</p><div class="report-actions"><button class="ghost primary-report" id="exportAnalyticsWord">WORD</button><button class="ghost" id="exportAnalyticsPdf" title="PDF baskı görünümünü açar">PDF / YAZDIR</button></div></div>
-<div class="report-type"><h3>📑 Geliştirme ve Sürüm Raporu</h3><p>Projenin geliştirme tarihçesi ve sürüm kayıtları.</p><div class="report-lang">TÜRKÇE</div><div class="report-actions"><button class="ghost primary-report" id="exportWord">WORD</button><button class="ghost" id="exportPdfTr" title="PDF baskı görünümünü açar">PDF / YAZDIR</button></div><div class="report-lang">ENGLISH</div><div class="report-actions"><button class="ghost primary-report" id="exportWordEn">WORD</button><button class="ghost" id="exportPdfEn" title="Opens the PDF print view">PDF / PRINT</button></div></div>
+<details class="report-type admin-details"><summary>Geliştirme ve sürüm raporu</summary><p>Projenin geliştirme tarihçesi ve sürüm kayıtları.</p><div class="report-lang">TÜRKÇE</div><div class="report-actions"><button class="ghost primary-report" id="exportWord">WORD</button><button class="ghost" id="exportPdfTr" title="PDF baskı görünümünü açar">PDF / YAZDIR</button></div><div class="report-lang">ENGLISH</div><div class="report-actions"><button class="ghost primary-report" id="exportWordEn">WORD</button><button class="ghost" id="exportPdfEn" title="Opens the PDF print view">PDF / PRINT</button></div></details>
 <div class="report-type"><h3>📦 Ham Veri</h3><p>Detaylı analitik tabloları.</p><div class="report-actions"><button class="ghost" id="exportExcel">EXCEL</button></div></div>
 </div>
   </section>
@@ -429,9 +445,7 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
 let currentRange="30d";
 const dashboardRangeNames={"24h":"Son 24 saat","7d":"Son 7 gün","30d":"Son 30 gün","90d":"Son 90 gün","1y":"Son 1 yıl","all":"Tüm kayıtlar"};
 const $=id=>document.getElementById(id);
-const pad=n=>String(n).padStart(2,"0");
-function dateValue(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
-function setDefaultDates(){const now=new Date();const from=new Date(now);from.setDate(now.getDate()-29);$("fromDate").value=dateValue(from);$("toDate").value=dateValue(now);}
+function setDefaultDates(){const today=turkeyDateKey(Date.now());$("fromDate").value=new Date(Date.parse(today)-29*86400000).toISOString().slice(0,10);$("toDate").value=today;}
 setDefaultDates();
 function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
 function fmt(n){return Number(n||0).toLocaleString("tr-TR");}
@@ -447,7 +461,8 @@ function renderList(id,items,total){
   const max=Math.max(...source.map(x=>x.count),1);
   el.innerHTML=source.map(x=>`<div><div class="row"><span>${esc(x.name)}</span><b>${fmt(x.count)}</b></div><div class="bar"><i style="width:${Math.round(x.count/max*100)}%"></i></div></div>`).join("");
 }
-let trafficItems=[],trafficType="bar",trafficSelectedDate="";
+let trafficItems=[],trafficGroups=[],trafficGrouping="Günlük",trafficType="bar",trafficSelectedDate="";
+function turkeyDateKey(v){return new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(v));}
 const trafficEvents={
  "2026-05-15":"Kısa Filmlerle Çevre ve Sürdürülebilirlik",
  "2026-03-26":"Gençlik, İklim Değişikliği ve Medya Zirvesi",
@@ -455,68 +470,104 @@ const trafficEvents={
 };
 function trafficDate(s){const d=new Date(String(s).slice(0,10)+"T12:00:00");return Number.isNaN(d.getTime())?String(s):d.toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"});}
 function trafficFile(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function renderChart(items){
-  trafficItems=(Array.isArray(items)?items:[]).map(x=>({date:String(x.date||""),visits:Math.max(0,Number(x.visits)||0)})).sort((a,b)=>a.date.localeCompare(b.date));
+function renderChart(items,measurement){
+  const first=measurement?.firstRecordedAt&&Date.parse(measurement.firstRecordedAt)<=Date.parse(measurement.windowEnd)?turkeyDateKey(measurement.firstRecordedAt):null;
+  trafficItems=(Array.isArray(items)?items:[]).map(x=>({date:String(x.date||""),visits:measurement&&(!first||x.date<first)?null:Math.max(0,Number(x.visits)||0)})).sort((a,b)=>a.date.localeCompare(b.date));
+  trafficGrouping=trafficItems.length<=14?"Günlük":trafficItems.length<=92?"Haftalık":"Aylık";
+  const groups=new Map();
+  for(const x of trafficItems){
+    const d=new Date(x.date+"T00:00:00Z");
+    d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
+    const key=trafficGrouping==="Günlük"?x.date:trafficGrouping==="Haftalık"?d.toISOString().slice(0,10):x.date.slice(0,7);
+    if(!groups.has(key))groups.set(key,{date:x.date,end:x.date,visits:null,events:[],days:0,recorded:0});
+    const group=groups.get(key);
+    group.end=x.date;
+    group.days++;
+    if(x.visits!==null){group.visits=(group.visits??0)+x.visits;group.recorded++;}
+    if(trafficEvents[x.date])group.events.push(trafficEvents[x.date]);
+  }
+  trafficGroups=[...groups.values()];
+  trafficSelectedDate="";
   drawTraffic();
+  const plot=$("chart").parentElement;
+  plot.scrollLeft=0;
 }
+function trafficGroupLabel(x){return x.date===x.end?trafficDate(x.date):trafficDate(x.date)+" – "+trafficDate(x.end);}
+function trafficAxisLabel(x){return trafficGrouping==="Aylık"?x.date.slice(0,7):x.date.slice(5);}
 function drawTraffic(){
- const el=$("chart"),items=trafficItems,max=Math.max(1,...items.map(x=>x.visits)),total=items.reduce((s,x)=>s+x.visits,0),peak=items.reduce((a,b)=>!a||b.visits>a.visits?b:a,null);
- $("trafficTotal").textContent=fmt(total);
- $("trafficAverage").textContent=items.length?(total/items.length).toLocaleString("tr-TR",{maximumFractionDigits:1}):"—";
- $("trafficPeak").textContent=peak?trafficDate(peak.date)+" · "+fmt(peak.visits):"—";
- $("trafficRangeLabel").textContent="Seçili dönemde kaydedilen günlük ziyaretler · "+items.length+" gün";
- document.querySelectorAll("[data-traffic-type]").forEach(b=>b.classList.toggle("selected",b.dataset.trafficType===trafficType));
+ const el=$("chart"),items=trafficGroups,measured=trafficItems.filter(x=>x.visits!==null),max=Math.max(1,...items.map(x=>x.visits??0)),total=measured.reduce((s,x)=>s+x.visits,0),peak=measured.reduce((a,b)=>!a||b.visits>a.visits?b:a,null);
+ $("trafficTotal").textContent=measured.length?fmt(total):"—";
+ $("trafficAverage").textContent=measured.length?(total/measured.length).toLocaleString("tr-TR",{maximumFractionDigits:1}):"—";
+ $("trafficPeak").textContent=peak?.visits?trafficDate(peak.date)+" · "+fmt(peak.visits):"—";
+ $("trafficRangeLabel").textContent=trafficGrouping+" görünüm · "+trafficItems.length+" gün"+(measured.length<trafficItems.length?" · "+measured.length+" günü kayıt kapsamına giriyor":"")+" · CSV günlük ayrıntıyı içerir.";
+ el.setAttribute("aria-label",trafficGrouping+" oturum grafiği");
+ document.querySelectorAll("[data-traffic-type]").forEach(b=>{const on=b.dataset.trafficType===trafficType;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on));});
  document.querySelectorAll("[data-traffic-range]").forEach(b=>b.classList.toggle("selected",b.dataset.trafficRange===currentRange));
- if(!items.length){el.innerHTML='<div class="small">Bu dönemde günlük oturum verisi bulunamadı.</div>';$("trafficSelected").innerHTML="<span>Veri yok</span><strong>Başka bir dönem seçin</strong>";return;}
- if(!items.some(x=>x.date===trafficSelectedDate))trafficSelectedDate=items[items.length-1].date;
+ $("trafficOverview").innerHTML=items.length>7?items.map(x=>'<span'+(x.visits===null?' class="missing"':'')+' style="height:'+Math.max(3,(x.visits??0)/max*100)+'%"></span>').join(""):"";
+ if(!items.length){el.style.minWidth="";el.innerHTML='<div class="small">Bu dönemde oturum verisi bulunamadı.</div>';$("trafficSelected").innerHTML="<span>Veri yok</span><strong>Başka bir dönem seçin</strong>";return;}
+ if(!items.some(x=>x.date===trafficSelectedDate))trafficSelectedDate=items[0].date;
+ el.style.minWidth=items.length*44+8+"px";
  el.classList.toggle("traffic-line-mode",trafficType==="line");
- el.innerHTML=items.map((x,i)=>{const event=trafficEvents[x.date],label=trafficDate(x.date),show=items.length<=14||i===0||i===items.length-1||i%Math.ceil(items.length/9)===0;return `<button type="button" class="traffic-col" data-traffic-index="${i}" aria-label="${esc(label)}: ${fmt(x.visits)} oturum${event?", etkinlik: "+esc(event):""}" title="${esc(label)} · ${fmt(x.visits)} oturum${event?" · "+esc(event):""}"><span class="traffic-bar" style="height:${Math.max(2,x.visits/max*100)}%"></span>${event?'<i class="traffic-event" aria-hidden="true"></i>':""}${show?`<small>${esc(x.date.slice(5))}</small>`:""}</button>`}).join("");
+ el.innerHTML=items.map((x,i)=>{const event=x.events.join(" · "),label=trafficGroupLabel(x),value=x.visits===null?"Kayıt yok":fmt(x.visits)+" oturum",show=items.length<=7||i===0||i===items.length-1||i%Math.ceil(items.length/7)===0;return `<button type="button" class="traffic-col${x.visits===null?" traffic-missing":""}" data-traffic-index="${i}" aria-label="${esc(label)}: ${value}${event?", etkinlik: "+esc(event):""}" title="${esc(label)} · ${value}${event?" · "+esc(event):""}"><span class="traffic-bar" style="height:${Math.max(2,(x.visits??0)/max*100)}%"></span>${event?'<i class="traffic-event" aria-hidden="true"></i>':""}${show?`<small>${esc(trafficAxisLabel(x))}</small>`:""}</button>`}).join("");
  if(trafficType==="line"){
-  const pts=items.map((x,i)=>[(i+.5)/items.length*100,100-x.visits/max*100*.88-6]);
-  const path=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(3)+" "+p[1].toFixed(3)).join(" ");
-  const svg='<svg class="traffic-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="'+path+'"/></svg>';
-  el.insertAdjacentHTML("afterbegin",svg);
+  let gap=true,path="";
+  const dots=items.map((x,i)=>{if(x.visits===null){gap=true;return "";}const px=((i+.5)/items.length*100).toFixed(3),py=(100-x.visits/max*100*.82-11).toFixed(3);path+=(gap?" M":" L")+px+" "+py;gap=false;return '<ellipse cx="'+px+'" cy="'+py+'" rx="0.55" ry="0.9" fill="#67e0a8"/>';}).join("");
+  el.insertAdjacentHTML("afterbegin",'<svg class="traffic-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="'+path+'"/>'+dots+'</svg>');
  }
- el.querySelectorAll(".traffic-col").forEach(b=>{const select=()=>selectTraffic(Number(b.dataset.trafficIndex));b.addEventListener("pointerenter",select);b.addEventListener("focus",select);b.addEventListener("click",select);});
+ el.querySelectorAll(".traffic-col").forEach(b=>{const select=()=>selectTraffic(Number(b.dataset.trafficIndex));b.addEventListener("focus",select);b.addEventListener("click",select);});
  selectTraffic(items.findIndex(x=>x.date===trafficSelectedDate));
 }
 function selectTraffic(i){
- const x=trafficItems[i];if(!x)return;trafficSelectedDate=x.date;
- $("trafficSelected").innerHTML='<span>'+esc(trafficDate(x.date))+(trafficEvents[x.date]?' · '+esc(trafficEvents[x.date]):"")+'</span><strong>'+fmt(x.visits)+' oturum</strong>';
- $("chart").querySelectorAll(".traffic-col").forEach((b,j)=>b.classList.toggle("is-active",i===j));
+ const x=trafficGroups[i];if(!x)return;trafficSelectedDate=x.date;
+ $("trafficSelected").innerHTML='<span>'+esc(trafficGroupLabel(x))+(x.events.length?' · '+esc(x.events.join(" · ")):"")+(x.recorded&&x.recorded<x.days?' · '+x.recorded+'/'+x.days+' gün kapsamda':"")+'</span><strong>'+(x.visits===null?'Kayıt yok':fmt(x.visits)+' oturum')+'</strong>';
+ $("chart").querySelectorAll(".traffic-col").forEach((b,j)=>{b.classList.toggle("is-active",i===j);b.setAttribute("aria-pressed",String(i===j));});
 }
 function exportTrafficCsv(){
- const lines=[["Tarih","Oturum","Proje etkinliği"],...trafficItems.map(x=>[x.date,x.visits,trafficEvents[x.date]||""])];
+ const lines=[["Tarih","Oturum","Proje etkinliği"],...trafficItems.map(x=>[x.date,x.visits??"",trafficEvents[x.date]||""])];
  const csv="\uFEFF"+lines.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");
  trafficFile("e-NetCoM_Gunluk_Oturumlar.csv",csv,"text/csv;charset=utf-8");
 }
 function exportTrafficPng(){
- if(!trafficItems.length)return alert("Dışa aktarılacak veri yok.");
+ const items=trafficGroups;
+ if(!items.some(x=>x.visits!==null))return alert("Dışa aktarılacak veri yok.");
  const canvas=document.createElement("canvas");canvas.width=1500;canvas.height=820;const ctx=canvas.getContext("2d");if(!ctx)return;
  ctx.fillStyle="#0c211b";ctx.fillRect(0,0,1500,820);
- ctx.fillStyle="#eafff2";ctx.font="bold 40px Arial";ctx.fillText("e-NetCoM | Günlük ziyaret trafiği",65,75);
- ctx.font="22px Arial";ctx.fillStyle="#acd0bd";ctx.fillText("Oturum · "+trafficItems.length+" gün · Toplam: "+fmt(trafficItems.reduce((s,x)=>s+x.visits,0)),65,117);
- const left=75,top=195,w=1350,h=485,max=Math.max(1,...trafficItems.map(x=>x.visits)),n=trafficItems.length;
+ ctx.fillStyle="#eafff2";ctx.font="bold 40px Arial";ctx.fillText("e-NetCoM | "+trafficGrouping+" ziyaret trafiği",65,75);
+ ctx.font="22px Arial";ctx.fillStyle="#acd0bd";ctx.fillText("Oturum · "+trafficItems.length+" gün · Toplam: "+fmt(trafficItems.reduce((s,x)=>s+(x.visits??0),0)),65,117);
+ const left=75,top=195,w=1350,h=485,max=Math.max(1,...items.map(x=>x.visits)),n=items.length;
  ctx.strokeStyle="#29483a";for(let k=0;k<=4;k++){let y=top+h-k*h/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(left+w,y);ctx.stroke();ctx.fillStyle="#a8c5b6";ctx.font="17px Arial";ctx.fillText(fmt(Math.round(max*k/4)),20,y+6);}
- if(trafficType==="line"){ctx.beginPath();ctx.strokeStyle="#65e2a8";ctx.lineWidth=4;trafficItems.forEach((x,i)=>{let px=left+(i+.5)*w/n,py=top+h-x.visits/max*h;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();}
- else{trafficItems.forEach((x,i)=>{let bw=Math.max(2,w/n*.7),px=left+(i+.15)*w/n,hh=x.visits/max*h;ctx.fillStyle="#58c996";ctx.fillRect(px,top+h-hh,bw,Math.max(2,hh));});}
- trafficItems.forEach((x,i)=>{if(trafficEvents[x.date]){ctx.fillStyle="#f6c76e";ctx.beginPath();ctx.arc(left+(i+.5)*w/n,top-12,5,0,Math.PI*2);ctx.fill();}});
- ctx.fillStyle="#a8c5b6";ctx.font="16px Arial";trafficItems.forEach((x,i)=>{if(i===0||i===n-1||i%Math.max(1,Math.ceil(n/12))===0)ctx.fillText(x.date.slice(5),left+(i+.1)*w/n,top+h+35)});
- ctx.fillStyle="#a8c5b6";ctx.font="17px Arial";ctx.fillText("Sarı noktalar: doğrulanmış proje etkinlikleri. Nedensellik göstermez.",75,772);
- canvas.toBlob(blob=>{if(blob){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="e-NetCoM_Gunluk_Trafik.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}else alert("PNG oluşturulamadı.")},"image/png");
+ if(trafficType==="line"){ctx.beginPath();ctx.strokeStyle="#65e2a8";ctx.lineWidth=4;items.forEach((x,i)=>{let px=left+(i+.5)*w/n,py=top+h-x.visits/max*h;if(x.visits!==null){if(i&&items[i-1].visits!==null)ctx.lineTo(px,py);else ctx.moveTo(px,py);}});ctx.stroke();items.forEach((x,i)=>{if(x.visits===null)return;ctx.beginPath();ctx.arc(left+(i+.5)*w/n,top+h-x.visits/max*h,3,0,Math.PI*2);ctx.fillStyle="#65e2a8";ctx.fill();});}
+ else{items.forEach((x,i)=>{if(x.visits===null)return;let bw=Math.max(2,w/n*.7),px=left+(i+.15)*w/n,hh=x.visits/max*h;ctx.fillStyle="#58c996";ctx.fillRect(px,top+h-hh,bw,Math.max(2,hh));});}
+ items.forEach((x,i)=>{if(x.events.length){ctx.fillStyle="#f6c76e";ctx.beginPath();ctx.arc(left+(i+.5)*w/n,top-12,5,0,Math.PI*2);ctx.fill();}});
+ ctx.fillStyle="#a8c5b6";ctx.font="16px Arial";items.forEach((x,i)=>{if(i===0||i===n-1||i%Math.max(1,Math.ceil(n/12))===0)ctx.fillText(trafficAxisLabel(x),left+(i+.1)*w/n,top+h+35)});
+ ctx.fillStyle="#a8c5b6";ctx.font="17px Arial";ctx.fillText("Sarı noktalar: proje etkinlikleri. Grafik nedensellik göstermez.",75,772);
+ canvas.toBlob(blob=>{if(blob){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="e-NetCoM_Trafik_Grafigi.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}else alert("PNG oluşturulamadı.")},"image/png");
 }
 document.querySelectorAll("[data-traffic-range]").forEach(b=>b.addEventListener("click",()=>{currentRange=b.dataset.trafficRange;document.querySelectorAll("[data-range]").forEach(x=>x.classList.toggle("active",x.dataset.range===currentRange));load();}));
 document.querySelectorAll("[data-traffic-type]").forEach(b=>b.addEventListener("click",()=>{trafficType=b.dataset.trafficType;drawTraffic()}));
 $("trafficCsv").addEventListener("click",exportTrafficCsv);
 $("trafficPng").addEventListener("click",exportTrafficPng);
 
-let adminMapLoaded=false,adminMapSvg=null;
+let adminMapSvg=null,adminMapRequest=null;
 function normCity(v){return String(v||"").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z]/g,"");}
-async function ensureAdminMap(){
-  if(adminMapLoaded&&adminMapSvg)return;
-  const mount=$("adminMap");if(!mount)return;
-  try{const r=await fetch("/turkey.svg");if(!r.ok)throw new Error("map");mount.innerHTML=await r.text();adminMapSvg=mount.querySelector("svg");if(adminMapSvg){adminMapLoaded=true;adminMapSvg.setAttribute("preserveAspectRatio","xMidYMid meet");adminMapSvg.setAttribute("role","img");adminMapSvg.setAttribute("aria-label","Türkiye il bazlı etkileşim haritası");}}
-  catch(e){adminMapLoaded=false;adminMapSvg=null;mount.innerHTML='<div class="small">Türkiye haritası yüklenemedi. Yenile ile tekrar deneyebilirsiniz.</div>';}
+function ensureAdminMap(){
+  if(adminMapSvg)return Promise.resolve();
+  if(adminMapRequest)return adminMapRequest;
+  const mount=$("adminMap");if(!mount)return Promise.resolve();
+  adminMapRequest=(async()=>{
+    try{
+      const r=await fetch("/turkey.svg");if(!r.ok)throw new Error("map");
+      mount.innerHTML=await r.text();
+      adminMapSvg=mount.querySelector("svg");
+      if(!adminMapSvg)throw new Error("map");
+      adminMapSvg.querySelectorAll("#label_points [id]").forEach(point=>point.removeAttribute("id"));
+      adminMapSvg.setAttribute("preserveAspectRatio","xMidYMid meet");
+      adminMapSvg.setAttribute("role","group");
+      adminMapSvg.setAttribute("aria-label","Türkiye il detayına tıklamalar");
+    }catch(e){adminMapSvg=null;mount.innerHTML='<div class="small">Türkiye haritası yüklenemedi. Yenile ile tekrar deneyebilirsiniz.</div>';}
+    finally{adminMapRequest=null;}
+  })();
+  return adminMapRequest;
 }
 let adminProvinceItems=[];
 let selectedAdminProvince="";
@@ -539,7 +590,7 @@ function highlightAdminProvince(city){
   });
   const row=adminProvinceItems.find(x=>normCity(x.name)===key);
   const tip=$("adminMapTip");
-  if(tip&&row)tip.textContent=row.name+" · "+fmt(row.count)+" etkileşim";
+  if(tip&&row)tip.textContent=row.name+" · "+fmt(row.count)+" tıklama";
   else if(tip)tip.textContent="Haritada veya listede bir il seçin. Seçimi kaldırmak için aynı ile tekrar dokunun.";
 }
 function selectAdminProvince(city){
@@ -561,8 +612,8 @@ function renderAdminMap(items){
       p.dataset.adminCount=count;p.dataset.level=level;
       p.style.cursor="pointer";
       p.setAttribute("tabindex","0");p.setAttribute("role","button");
-      p.setAttribute("aria-label",city+" · "+fmt(count)+" etkileşim");
-      p.onmouseenter=()=>{if(!selectedAdminProvince)$("adminMapTip").textContent=city+" · "+fmt(count)+" etkileşim";};
+      p.setAttribute("aria-label",city+" · "+fmt(count)+" tıklama");
+      p.onmouseenter=()=>{if(!selectedAdminProvince)$("adminMapTip").textContent=city+" · "+fmt(count)+" tıklama";};
       p.onmouseleave=()=>{if(!selectedAdminProvince)$("adminMapTip").textContent="Haritada veya listede bir il seçin.";};
       p.onclick=()=>selectAdminProvince(city);
       p.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectAdminProvince(city);}};
@@ -584,14 +635,20 @@ function filterProvinceList(){
   else highlightAdminProvince(selectedAdminProvince);
 }
 
+function analyticsDateTime(v){
+ return new Date(v).toLocaleString("tr-TR",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Istanbul"});
+}
 function renderYouTube(y){
-  if(!y){$("youtube").innerHTML='<div class="small">YouTube API verisi alınamadı.</div>';return;}
-  $("youtube").innerHTML=[
+  if(!y){$("youtube").innerHTML='<div class="small">YouTube verisi şu anda alınamadı. Bu durum görüntülemenin sıfır olduğu anlamına gelmez.</div>';return;}
+  const rows=[
     ["Kanal toplam görüntülenme",y.totalViews],
     ["1 Dakikada",y.oneMinute],
     ["Etkileşimli içerikler",y.interactive],
-    ["Kamu spotları",y.publicSpots]
-  ].map(([a,b])=>`<div class="row"><span>${a}</span><b>${fmt(b)}</b></div>`).join("");
+    ["Kamu spotları",y.publicSpots],
+    ["Hashtag kampanyaları",y.hashtagCampaigns],
+    ["Yeşil Rehber",y.greenGuide]
+  ].filter(([,value])=>value!=null);
+  $("youtube").innerHTML='<p class="small">Kanal ve oynatma listelerinin birikimli sayıları. Trafik dönemi bu sayıları değiştirmez.<br>'+esc(y.updatedAt?"Veri zamanı: "+analyticsDateTime(y.updatedAt)+" (Türkiye saati)":"Veri zamanı belirtilmedi.")+'</p>'+rows.map(([label,value])=>`<div class="row"><span>${label}</span><b>${fmt(value)}</b></div>`).join("");
 }
 function renderProjectEngagement(items){
  const el=$("extraProjects");
@@ -599,32 +656,59 @@ function renderProjectEngagement(items){
  const columns=[["views","Görüntüleme"],["clicks","Tıklama"],["downloads","İndirme"],["uniqueVisitors","Tekil ziyaretçi"]];
  el.innerHTML=items.map(x=>'<div style="padding:9px 0;border-bottom:1px solid rgba(130,150,150,.2)"><div class="row"><strong>'+esc(x.name)+'</strong><b>'+fmt(x.count||0)+' olay</b></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:7px">'+columns.map(([key,label])=>'<div class="small">'+label+': <b>'+fmt(x[key]||0)+'</b></div>').join('')+'</div></div>').join("");
 }
-function renderPeriodComparison(c){
- const dates=$("comparisonDates"), target=$("comparisonMetrics");
- if(!c){dates.textContent="Tümü görünümünde eşit süreli karşılaştırma yapılmaz.";target.innerHTML="";return;}
- const date=x=>new Date(x).toLocaleDateString("tr-TR");
+function renderPeriodComparison(c,hasData){
+ const dates=$("comparisonDates"), target=$("comparisonMetrics"), note=$("comparisonNote");
+ if(!c){dates.textContent="Tümü görünümünde eşit süreli karşılaştırma yapılmaz.";target.innerHTML="";note.textContent="";return;}
+ const date=x=>trafficDate(turkeyDateKey(x));
  dates.textContent="Seçili: "+date(c.currentFrom)+" – "+date(c.currentTo)+" · Önceki: "+date(c.previousFrom)+" – "+date(c.previousTo);
+ note.textContent=c.coverageNote||(c.comparable===false?"Ölçüm kapsamı aynı olmadığından değişim oranı gösterilmiyor.":"Değişim oranları önceki döneme göredir.");
  const labels=[["sessions","Oturum"],["visitors","Tekil ziyaretçi"],["pageviews","Sayfa görüntüleme"],["interactions","Etkileşim"]];
  target.innerHTML=labels.map(([key,label])=>{
-  const change=c.changes[key], changeText=change==null?"Baz yok":((change>0?"+":"")+Number(change).toLocaleString("tr-TR")+"%");
-  return '<div class="card"><div class="label">'+label+'</div><div class="num">'+fmt(c.current[key])+'</div><div class="small">Önceki: '+fmt(c.previous[key])+' · '+changeText+'</div></div>';
+  const change=c.comparable===false?null:c.changes?.[key], changeText=change==null?(c.comparable===false?"Karşılaştırılamaz":"Önceki değer sıfır"):((change>0?"+":"")+Number(change).toLocaleString("tr-TR")+"%");
+  const prior=c.comparable===false?"":("Önceki: "+fmt(c.previous[key])+" · ");
+  return '<div class="card"><div class="label">'+label+'</div><div class="num">'+(hasData?fmt(c.current[key]):"—")+'</div><div class="small">'+prior+changeText+'</div></div>';
  }).join("");
 }
+function hasMeasurement(d){
+ const m=d.measurement;
+ return m?Boolean(m.firstRecordedAt&&m.windowEnd&&Date.parse(m.windowEnd)>=Date.parse(m.firstRecordedAt)):Boolean(d.earliestStoredAt);
+}
+function renderMeasurement(d){
+ const m=d.measurement,notes=[],hasData=hasMeasurement(d);
+ const dataValue=n=>hasData&&n!=null?fmt(n):"—";
+ $("visits").textContent=dataValue(d.visits);
+ $("unique").textContent=dataValue(d.uniqueVisitors);
+ $("duration").textContent=d.averageSessionSeconds==null||m?.sessionEndSamples===0?"—":duration(d.averageSessionSeconds);
+ $("durationSample").textContent=m?"Kapanışı kaydedilen "+fmt(m.sessionEndSamples)+" oturum": "Yalnızca kapanışı kaydedilen oturumlar";
+ $("liveMetric").hidden=d.activeVisitors==null||m?.isHistorical||(!m&&currentRange==="custom");
+ $("active").textContent=$("liveMetric").hidden?"—":fmt(d.activeVisitors);
+ $("liveAsOf").textContent=$("liveMetric").hidden||!d.generatedAt?"":"Son ölçüm: "+analyticsDateTime(d.generatedAt)+" (Türkiye saati).";
+ $("overviewCoverage").textContent=m?.windowStart&&m?.windowEnd?"Seçili aralık: "+trafficDate(turkeyDateKey(m.windowStart))+" – "+trafficDate(turkeyDateKey(m.windowEnd))+" (Türkiye saati).":"";
+ if(!hasData)notes.push("Bu döneme ait kayıt yok; bu durum trafiğin sıfır olduğu anlamına gelmez.");
+ else if(m?.partialHistory)notes.push("Seçili dönemin başı saklanan kayıtlardan önce. Sayılar yalnızca mevcut kayıtları kapsıyor.");
+ if(m?.includesLegacy)notes.push("Eski ölçüm yalnızca ana sayfayı kapsıyordu"+(m.firstSitewideAt?"; site geneli ölçümü "+trafficDate(turkeyDateKey(m.firstSitewideAt))+" tarihinde başladı.":"."));
+ $("coverageWarning").textContent=notes.join(" ");
+ $("trafficCoverageWarning").textContent=notes.join(" ");
+}
 function renderExpandedAnalytics(d){
- renderPeriodComparison(d.periodComparison);
+ const hasData=hasMeasurement(d);
+ renderPeriodComparison(d.periodComparison,hasData);
  const num=id=>$(id);
- num("extraPageviews").textContent=fmt(d.pageviews);
- num("extraPagesPerVisit").textContent=Number(d.pagesPerSession||0).toLocaleString("tr-TR",{maximumFractionDigits:2});
- num("extraSessionsPerVisitor").textContent=Number(d.sessionsPerVisitor||0).toLocaleString("tr-TR",{maximumFractionDigits:2});
- num("extraReturning").textContent=fmt(d.returningVisitorsWithinRange);
+ num("extraPageviews").textContent=hasData?fmt(d.pageviews):"—";
+ num("extraPagesPerVisit").textContent=hasData&&d.visits?Number(d.pagesPerSession||0).toLocaleString("tr-TR",{maximumFractionDigits:2}):"—";
+ num("extraSessionsPerVisitor").textContent=hasData&&d.uniqueVisitors?Number(d.sessionsPerVisitor||0).toLocaleString("tr-TR",{maximumFractionDigits:2}):"—";
+ num("extraReturning").textContent=hasData?fmt(d.returningVisitorsWithinRange):"—";
  num("extraSinglePage").textContent=d.singlePageSessionShare==null?"Veri yok":("%"+String(d.singlePageSessionShare).replace(".",","));
- const dt=v=>v?new Date(v).toLocaleString("tr-TR"):"Kayıt yok";
- num("dataCoverage").textContent="Saklanan kayıt aralığı: "+dt(d.earliestStoredAt)+" – "+dt(d.latestStoredAt)+" · "+fmt(d.storedEventsTotal??d.totalEvents)+" saklanan olay · "+fmt(d.totalEvents)+" olay (seçili dönem) · Saklama politikası: "+fmt(d.retentionDays)+" gün / "+fmt(d.maxStoredEvents)+" olay. 'Tümü' yalnızca mevcut kayıtları kapsar.";
+ const dt=v=>v?analyticsDateTime(v):"Kayıt yok";
+ num("dataCoverage").textContent="Saklanan kayıt aralığı: "+dt(d.measurement?.firstRecordedAt??d.earliestStoredAt)+" – "+dt(d.measurement?.lastRecordedAt??d.latestStoredAt)+" (Türkiye saati)"+" · "+fmt(d.storedEventsTotal??d.totalEvents)+" saklanan olay · "+fmt(d.totalEvents)+" olay (seçili dönem) · Saklama politikası: "+fmt(d.retentionDays)+" gün / "+fmt(d.maxStoredEvents)+" olay. 'Tümü' yalnızca mevcut kayıtları kapsar.";
  renderList("extraPages",d.normalizedPages||d.pages);renderList("extraEntryPages",d.normalizedEntryPages||d.entryPages);
  renderList("extraSources",d.sourceCategories);renderList("extraSocialPlatforms",d.socialPlatforms||[]);renderList("extraInteractions",d.interactions);
  renderProjectEngagement(d.projectInteractions);
 }
-async function loadSeoHealth(){
+let seoLoaded=false,seoLoading=false;
+async function loadSeoHealth(force=false){
+  if(seoLoading||(!force&&seoLoaded))return;
+  seoLoading=true;
   const status=$("seoChecks");
   status.textContent="Teknik SEO dosyaları kontrol ediliyor…";
   try{
@@ -645,7 +729,9 @@ async function loadSeoHealth(){
     status.textContent=results.join(" · ")+(d.missingGalleries?.length?" · Eksik: "+d.missingGalleries.join(", "):"");
     $("seoLimit").textContent="Kontrol: "+new Date(d.checkedAt).toLocaleString("tr-TR")+
       " · Kaynak dizini: "+fmt(d.resourceIndexPages||0)+" sayfa · Kaynak: sunucu dosyaları. Search Console gösterimleri, indeks durumu ve LCP/INP/CLS ölçümleri bu rapora dahil değildir.";
+    seoLoaded=true;
   }catch(e){status.textContent="Teknik SEO kontrolü alınamadı: "+e.message;}
+  finally{seoLoading=false;}
 }
 function refreshDashboardPeriod(){
   const showDate=s=>new Date(s+"T12:00:00").toLocaleDateString("tr-TR");
@@ -657,7 +743,7 @@ function refreshDashboardPeriod(){
   });
 }
 let lastDashboardLoad=0;
-async function load(){
+async function load(refreshIndependent=false){
   const loadId=++lastDashboardLoad;
   refreshDashboardPeriod();
   document.body.classList.add("loading");
@@ -666,12 +752,9 @@ async function load(){
     if(currentRange==="custom"){qs.set("from",$("fromDate").value);qs.set("to",$("toDate").value);}
     const d=await api("/api/admin/stats?"+qs.toString());
     if(loadId!==lastDashboardLoad)return;
-    $("visits").textContent=fmt(d.visits);
-    $("unique").textContent=fmt(d.uniqueVisitors);
-    $("active").textContent=fmt(d.activeVisitors);
-    $("duration").textContent=duration(d.averageSessionSeconds);
+    renderMeasurement(d);
     renderExpandedAnalytics(d);
-    renderChart(d.daily);
+    renderChart(d.daily,d.measurement);
     renderList("sections",d.sections);
     renderList("languages",d.languages);
     renderList("devices",d.devices);
@@ -682,21 +765,26 @@ async function load(){
     $("eCenterInteractions").textContent=fmt(d.eCenterInteractions);
     renderYouTube(d.youtube);
     showApp();
-    loadSeoHealth();
+    loadSeoHealth(refreshIndependent);
   }catch(e){
-    if(e.message!=="Oturum sona erdi.") console.error(e);
+    if(loadId===lastDashboardLoad&&e.message!=="Oturum sona erdi."){
+      $("coverageWarning").textContent="Trafik verisi alınamadı: "+e.message;
+      $("trafficCoverageWarning").textContent="Trafik verisi alınamadı. Varsa grafikte önceki yükleme görünüyor.";
+      $("liveMetric").hidden=true;
+      console.error(e);
+    }
   }finally{if(loadId===lastDashboardLoad)document.body.classList.remove("loading");}
 }
-$("seoRefresh").addEventListener("click",loadSeoHealth);
+$("seoRefresh").addEventListener("click",()=>loadSeoHealth(true));
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();$("loginError").textContent="";
-  try{await api("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("password").value})});$("password").value="";load();}
+  try{await api("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("password").value})});$("password").value="";load(true);}
   catch(e){$("loginError").textContent=e.message;}
 });
 document.querySelectorAll("[data-range]").forEach(b=>b.addEventListener("click",()=>{currentRange=b.dataset.range;document.querySelectorAll("[data-range]").forEach(x=>x.classList.toggle("active",x===b));load();}));
 $("applyDates").addEventListener("click",()=>{
   const from=$("fromDate").value, to=$("toDate").value;
-  if(!from||!to||from>to){alert("Başlangıç ve bitiş tarihlerini doğru seçin.");return;}
+  if(!from||!to||from>to||from>turkeyDateKey(Date.now())||Date.parse(to)-Date.parse(from)>=5*366*86400000){alert("Başlangıç bugünden ileri olamaz. Başlangıç ve bitişi doğru sırayla, en fazla beş yıl olacak şekilde seçin.");return;}
   currentRange="custom";
   document.querySelectorAll("[data-range]").forEach(x=>x.classList.remove("active"));
   load();
@@ -726,7 +814,7 @@ $("exportExcel").addEventListener("click",async()=>{
   }catch(e){if(e.message!=="Oturum sona erdi.")alert(e.message||"Rapor oluşturulamadı.");}
   finally{btn.disabled=false;btn.textContent=old;}
 });
-$("refresh").addEventListener("click",load);
+$("refresh").addEventListener("click",()=>load(true));
 $("logout").addEventListener("click",async()=>{try{await api("/api/admin/logout",{method:"POST"});}finally{showLogin();}});
 load();
 </script>
@@ -757,7 +845,32 @@ loadEducationStats();
 </script>
 <script src="/press-data.js"></script>
 <script id="press-report-export">
-(()=>{const data=Array.isArray(window.ENETCOM_PRESS_DATA)?window.ENETCOM_PRESS_DATA:[];const $=id=>document.getElementById(id);const filtered=()=>data.filter(x=>($('pressReportCategory').value==='all'||x.category===$('pressReportCategory').value)&&(!$('pressReportStart').value||x.date>=$('pressReportStart').value)&&(!$('pressReportEnd').value||x.date<=$('pressReportEnd').value));const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));function render(){const a=filtered();const cats=['ulusal','yerel','akademik','kurumsal'];const stats=[['Toplam kayıt',a.length],...cats.map(c=>[({ulusal:'Ulusal basın',yerel:'Yerel basın',akademik:'Akademik',kurumsal:'Kurumsal'})[c],a.filter(x=>x.category===c).length]),['Tekil kaynak',new Set(a.map(x=>x.outlet)).size],['Doğrudan URL bekleyen',a.filter(x=>x.status==='needs-direct-url').length]];$('pressReportSummary').innerHTML=stats.map(([name,num])=>'<div class="education-stat"><div class="label">'+esc(name)+'</div><div class="num">'+num+'</div></div>').join('');$('pressReportNote').textContent=a.length+' kaynak kaydı · '+new Set(a.map(x=>x.group).filter(Boolean)).size+' etiketli yayın grubu · Bağımsız canlı doğrulama henüz tamamlanmadı.';}function download(name,body,mime){const url=URL.createObjectURL(new Blob([body],{type:mime}));const link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}const fields=['id','date','outlet','category','city','title','url','source','status','group'];$('pressExportCsv').addEventListener('click',()=>{const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[fields.join(';'),...filtered().map(x=>fields.map(k=>quote(x[k])).join(';'))];download('enetcom-basin-envanteri-'+new Date().toISOString().slice(0,10)+'.csv','\uFEFF'+rows.join('\r\n'),'text/csv;charset=utf-8')});$('pressExportJson').addEventListener('click',()=>download('enetcom-basin-envanteri.json',JSON.stringify({project:'e-NetCoM',generatedAt:new Date().toISOString(),methodology:'Source-listed entries; not independently live-verified. Syndicated stories are distinct placements, not necessarily unique reporting.',filters:{category:$('pressReportCategory').value,from:$('pressReportStart').value,to:$('pressReportEnd').value},records:filtered()},null,2),'application/json;charset=utf-8'));$('pressPrint').addEventListener('click',()=>{const a=filtered();const w=window.open('','_blank');if(!w){alert('Yazdırma penceresi engellendi');return}w.document.write('<!doctype html><html lang="tr"><meta charset="utf-8"><title>e-NetCoM Basın Görünürlük Raporu</title><style>body{font:13px Arial;padding:25px;color:#123}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:7px;overflow-wrap:anywhere}th{background:#e5f6eb}tr{break-inside:avoid}@media print{@page{size:A4 landscape;margin:12mm}}</style><h1>e-NetCoM · Basın ve görünürlük envanteri</h1><p>Rapor tarihi: '+new Date().toLocaleDateString('tr-TR')+' · Kayıt: '+a.length+' · PDF kaynaklı kayıtlar bağımsız canlı doğrulama değildir. Tekrar yayınlar ayrı mecra olarak sayılır.</p><table><thead><tr><th>Tarih</th><th>Mecra</th><th>Kategori</th><th>İl</th><th>Başlık</th><th>Kaynak URL</th><th>Durum</th></tr></thead><tbody>'+a.map(x=>'<tr>'+['date','outlet','category','city','title','url','status'].map(k=>'<td>'+esc(x[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></html>');w.document.close();w.focus();w.print()});['pressReportCategory','pressReportStart','pressReportEnd'].forEach(id=>$(id).addEventListener('change',render));render()})();
+(()=>{
+const $=id=>document.getElementById(id);
+const data=window.ENETCOM_PRESS_DATA;
+if(!Array.isArray(data)){
+ $('pressReportNote').textContent='Basın arşivi yüklenemedi. Sayfayı yenileyip tekrar deneyin.';
+ ['pressReportCategory','pressReportStart','pressReportEnd','pressExportCsv','pressExportJson','pressPrint'].forEach(id=>$(id).disabled=true);
+ return;
+}
+function pressDateBounds(raw){
+ const date=String(raw??'');
+ if(/^\d{4}-\d{2}-\d{2}$/.test(date))return [date,date];
+ if(!/^\d{4}-\d{2}$/.test(date))return null;
+ const [year,month]=date.split('-').map(Number);
+ if(month<1||month>12)return null;
+ return [date+'-01',date+'-'+new Date(Date.UTC(year,month,0)).getUTCDate()];
+}
+const filtered=()=>{
+ const category=$('pressReportCategory').value,from=$('pressReportStart').value,to=$('pressReportEnd').value;
+ return data.filter(x=>{
+   if(category!=='all'&&x.category!==category)return false;
+   if(!from&&!to)return true;
+   const dates=pressDateBounds(x.date);
+   return dates&&(!from||dates[1]>=from)&&(!to||dates[0]<=to)&&(!from||!to||from<=to);
+ });
+};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));function render(){const a=filtered();const cats=['ulusal','yerel','akademik','kurumsal'];const stats=[['Arşiv kaydı',a.length],...cats.map(c=>[({ulusal:'Ulusal basın',yerel:'Yerel basın',akademik:'Akademik',kurumsal:'Kurumsal'})[c],a.filter(x=>x.category===c).length]),['Tekil kaynak',new Set(a.map(x=>x.outlet)).size],['Doğrudan haber bağlantısı yok',a.filter(x=>x.status==='needs-direct-url').length]];$('pressReportSummary').innerHTML=stats.map(([name,num])=>'<div class="education-stat"><div class="label">'+esc(name)+'</div><div class="num">'+num+'</div></div>').join('');$('pressReportNote').textContent=a.length+' kaynak kaydı · '+new Set(a.map(x=>x.group).filter(Boolean)).size+' etiketli yayın grubu. Yalnızca ayı bilinen kayıtlar, tarih filtresi o ayla kesişirse dahil edilir.';}function download(name,body,mime){const url=URL.createObjectURL(new Blob([body],{type:mime}));const link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}const fields=['id','date','outlet','category','city','title','url','source','status','group'];$('pressExportCsv').addEventListener('click',()=>{const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[fields.join(';'),...filtered().map(x=>fields.map(k=>quote(x[k])).join(';'))];download('enetcom-basin-envanteri-'+new Date().toISOString().slice(0,10)+'.csv','\uFEFF'+rows.join('\r\n'),'text/csv;charset=utf-8')});$('pressExportJson').addEventListener('click',()=>download('enetcom-basin-envanteri.json',JSON.stringify({project:'e-NetCoM',generatedAt:new Date().toISOString(),methodology:'Source-listed entries; not independently live-verified. Syndicated stories are distinct placements, not necessarily unique reporting.',filters:{category:$('pressReportCategory').value,from:$('pressReportStart').value,to:$('pressReportEnd').value},records:filtered()},null,2),'application/json;charset=utf-8'));$('pressPrint').addEventListener('click',()=>{const a=filtered();const w=window.open('','_blank');if(!w){alert('Yazdırma penceresi engellendi');return}w.document.write('<!doctype html><html lang="tr"><meta charset="utf-8"><title>e-NetCoM Basın Görünürlük Raporu</title><style>body{font:13px Arial;padding:25px;color:#123}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:7px;overflow-wrap:anywhere}th{background:#e5f6eb}tr{break-inside:avoid}@media print{@page{size:A4 landscape;margin:12mm}}</style><h1>e-NetCoM · Basın ve görünürlük envanteri</h1><p>Rapor tarihi: '+new Date().toLocaleDateString('tr-TR')+' · Kayıt: '+a.length+' · Kamuya açık basın arşivindeki kayıtlar. Her kayıt özgün haber veya doğrulanmış bağlantı değildir.</p><table><thead><tr><th>Tarih</th><th>Mecra</th><th>Kategori</th><th>İl</th><th>Başlık</th><th>Kaynak URL</th><th>Durum</th></tr></thead><tbody>'+a.map(x=>'<tr>'+['date','outlet','category','city','title','url','status'].map(k=>'<td>'+esc(x[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></html>');w.document.close();w.focus();w.print()});['pressReportCategory','pressReportStart','pressReportEnd'].forEach(id=>$(id).addEventListener('change',render));render()})();
 </script>
 </body>
 </html>

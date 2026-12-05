@@ -6,6 +6,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 import crypto from "crypto";
 import fs from "fs";
+import {ANALYTICS_TIME_ZONE, analyticsCoverage, calendarKey, dailyBuckets, periodDuration, reportingBounds} from "./analytics-period.js";
+import {createPressArchiveReader} from "./press-archive.js";
 
 dotenv.config();
 
@@ -23,6 +25,17 @@ app.get("/egitim-raporu.html", (req,res,next) => {
   res.setHeader("Cache-Control","private, no-store");
   res.setHeader("X-Robots-Tag","noindex, nofollow");
   next();
+});
+const readPressArchive=createPressArchiveReader(path.join(__dirname,"public"));
+app.get("/press-data.js",(req,res)=>{
+  res.set("Cache-Control","no-cache");
+  try{
+    const rows=readPressArchive();
+    res.type("application/javascript").send("window.ENETCOM_PRESS_DATA="+JSON.stringify(rows)+";");
+  }catch(error){
+    console.error("Press archive inventory:",error.message);
+    res.status(503).type("application/javascript").send("window.ENETCOM_PRESS_DATA=null;");
+  }
 });
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -277,26 +290,12 @@ async function getPlaylistViews(playlistId) {
   return totalViews;
 }
 
-app.get("/api/youtube-stats", async (req, res) => {
-  res.set("Cache-Control", "no-store");
-
-  if (!youtubeApiKey) {
-    return res.status(503).json({
-      error: "YOUTUBE_API_KEY tanımlı değil."
-    });
-  }
-
-  const now = Date.now();
-
-  // 30 dakikalık önbellek
-  if (
-    youtubeStatsCache.data &&
-    youtubeStatsCache.expiresAt > now
-  ) {
-    return res.json(youtubeStatsCache.data);
-  }
-
-  try {
+let youtubePending=null;
+async function getYoutubeSummary(){
+  if(!youtubeApiKey)return null;
+  if(youtubeStatsCache.data&&youtubeStatsCache.expiresAt>Date.now()) return youtubeStatsCache.data;
+  if(youtubePending)return youtubePending;
+  youtubePending=(async()=>{
     const channel = await getChannel();
 
     const playlists =
@@ -376,25 +375,20 @@ const interactive = interactiveViews;
       updatedAt: new Date().toISOString()
     };
 
-    youtubeStatsCache = {
-      data: result,
-      expiresAt: now + 30 * 60 * 1000
-    };
-
-    res.json(result);
-
-  } catch (error) {
-
-    console.error(
-      "YouTube stats error:",
-      error
-    );
-
-    res.status(502).json({
-      error:
-        `YouTube istatistikleri alınamadı: ${error.message}`
-    });
-  }
+    youtubeStatsCache={data:result,expiresAt:Date.now()+30*60*1000};
+    return result;
+  })().catch(error=>{
+    console.warn("YouTube stats:",error.message);
+    if(youtubeStatsCache.data)return {...youtubeStatsCache.data,isStale:true};
+    throw error;
+  }).finally(()=>{youtubePending=null;});
+  return youtubePending;
+}
+app.get("/api/youtube-stats",async(req,res)=>{
+  res.set("Cache-Control","no-store");
+  if(!youtubeApiKey)return res.status(503).json({error:"YouTube ölçümü yapılandırılmadı."});
+  try{res.json(await getYoutubeSummary());}
+  catch{res.status(502).json({error:"YouTube istatistikleri şu anda alınamadı."});}
 });
 
 // ==================== YOUTUBE API SON ====================
@@ -521,29 +515,18 @@ function normalizeAnalyticsEvent(body) {
     device: safeString(body?.device || "unknown", 20),
     section: safeString(body?.section, 120),
     target: safeString(body?.target, 180),
-    meta: safeString(body?.meta, 300)
+    meta: safeString(body?.meta, 300),
+    measurementVersion: body?.measurementVersion===2?2:1,
+    campaignSource: /^(ig|instagram|fb|facebook|youtube|yt|x|twitter|linkedin|tiktok|google|bing|yandex|duckduckgo)$/.test(String(body?.campaignSource||""))?body.campaignSource:""
   };
 }
 
-function getRangeBounds(range, fromDate, toDate) {
-  const now = Date.now();
-  if (range === "all") {
-    return { start: analyticsEvents.length ? analyticsEvents.reduce((min,e)=>Math.min(min,Number(e.ts)||now),now) : now, end: now };
-  }
-  if (range === "custom") {
-    const from = /^\d{4}-\d{2}-\d{2}$/.test(String(fromDate || "")) ? Date.parse(`${fromDate}T00:00:00`) : NaN;
-    const to = /^\d{4}-\d{2}-\d{2}$/.test(String(toDate || "")) ? Date.parse(`${toDate}T23:59:59.999`) : NaN;
-    if (Number.isFinite(from) && Number.isFinite(to) && from <= to) return { start: from, end: to };
-  }
-  if (range === "24h") return { start: now - 24 * 60 * 60 * 1000, end: now };
-  if (range === "7d") return { start: now - 7 * 24 * 60 * 60 * 1000, end: now };
-  if (range === "90d") return { start: now - 90 * 24 * 60 * 60 * 1000, end: now };
-  if (range === "1y") return { start: now - 365 * 24 * 60 * 60 * 1000, end: now };
-  return { start: now - 30 * 24 * 60 * 60 * 1000, end: now };
+function getRangeBounds(range,fromDate,toDate,now=Date.now(),coverage=analyticsCoverage(analyticsEvents)){
+  return reportingBounds(range,fromDate,toDate,now,coverage)||reportingBounds("30d","","",now,coverage);
 }
 
-function getRangeStart(range) {
-  return getRangeBounds(range).start;
+function invalidCustomRange(range,fromDate,toDate){
+  return range==="custom"&&!reportingBounds(range,fromDate,toDate,Date.now(),{});
 }
 
 function countBy(events, key) {
@@ -635,10 +618,9 @@ function analyticsCanonicalPath(value) {
 }
 
 // Compare equal-duration windows without altering stored anonymous events.
-function analyticsPeriodComparison(bounds) {
-  const span = Math.max(1, bounds.end - bounds.start + 1);
-  const previousEnd = bounds.start - 1;
-  const previousStart = previousEnd - span + 1;
+function analyticsPeriodComparison(bounds,coverage) {
+  if(!bounds.previous)return null;
+  const {start:previousStart,end:previousEnd}=bounds.previous;
   const summarize = (from, to) => {
     const subset = analyticsEvents.filter(e => Number(e.ts) >= from && Number(e.ts) <= to);
     const sessions = new Set(subset.map(e => e.sessionId).filter(Boolean));
@@ -652,12 +634,20 @@ function analyticsPeriodComparison(bounds) {
   };
   const current = summarize(bounds.start, bounds.end);
   const previous = summarize(previousStart, previousEnd);
-  const changes = {};
-  for (const key of Object.keys(current)) {
-    changes[key] = previous[key] === 0 ? null : Math.round((current[key] - previous[key]) / previous[key] * 1000) / 10;
+  const partial=coverage.firstRecorded===null||previousStart<coverage.firstRecorded;
+  const legacy=coverage.firstSitewide===null||previousStart<coverage.firstSitewide||analyticsEvents.some(e=>
+    Number(e.ts)>=previousStart&&Number(e.ts)<=bounds.end&&e.measurementVersion!==2);
+  const comparable=!partial&&!legacy;
+  const coverageNote=partial
+    ?"Karşılaştırılan dönemlerin en az birinde kayıt kapsamı eksik. Yüzde değişim gösterilmez."
+    :legacy?"Dönemler eski ve yeni ölçüm kapsamını içeriyor. Yüzde değişim gösterilmez."
+    :"Aynı ölçüm kapsamındaki eş süreli dönemler; kısmi bugüne karşı önceki dönemin eş saati kullanılır.";
+  const changes={};
+  for(const key of Object.keys(current)){
+    changes[key]=!comparable||previous[key]===0?null:Math.round((current[key]-previous[key])/previous[key]*1000)/10;
   }
   return {
-    current, previous, changes,
+    current, previous, changes, comparable, coverageNote,
     currentFrom: new Date(bounds.start).toISOString(),
     currentTo: new Date(bounds.end).toISOString(),
     previousFrom: new Date(previousStart).toISOString(),
@@ -667,37 +657,28 @@ function analyticsPeriodComparison(bounds) {
 }
 
 function buildAnalyticsStats(range = "30d", fromDate = "", toDate = "") {
-  const bounds = getRangeBounds(range, fromDate, toDate);
-  const start = bounds.start;
-  const now = bounds.end;
-  const events = analyticsEvents.filter(e => Number(e.ts) >= start && Number(e.ts) <= now);
-
-  const sessions = new Map();
-  const visitors = new Set();
-  const activeSessions = new Set();
-  let durationTotal = 0;
-  let durationCount = 0;
-
-  for (const event of events) {
-    if (event.visitorId) visitors.add(event.visitorId);
-    if (event.sessionId) {
-      if (!sessions.has(event.sessionId)) sessions.set(event.sessionId, []);
-      sessions.get(event.sessionId).push(event);
-
-      // A visitor is active if there has been any analytics activity in the last 5 minutes.
-      if (now - Number(event.ts) <= 5 * 60 * 1000) {
-        activeSessions.add(event.sessionId);
-      }
-    }
-
-    if (event.type === "session_end") {
-      const seconds = Number(event.meta);
-      if (Number.isFinite(seconds) && seconds >= 0 && seconds <= 86400) {
-        durationTotal += seconds;
-        durationCount++;
-      }
+  const wallNow=Date.now(), coverage=analyticsCoverage(analyticsEvents);
+  const bounds=getRangeBounds(range,fromDate,toDate,wallNow,coverage);
+  const start=bounds.start, now=bounds.end;
+  const events=analyticsEvents.filter(e=>Number(e.ts)>=start&&Number(e.ts)<=now);
+  const visitors=new Set(events.map(e=>e.visitorId).filter(Boolean));
+  const active=new Set();
+  if(!bounds.historical){
+    for(const e of analyticsEvents){
+      const time=Number(e.ts);
+      if(time>=wallNow-5*60*1000&&time<=wallNow&&e.type!=="session_end"&&e.visitorId)active.add(e.visitorId);
     }
   }
+  const duration=periodDuration(events);
+  const iso=(t)=>t===null?null:new Date(t).toISOString();
+  const measurement={
+    firstRecordedAt:iso(coverage.firstRecorded),lastRecordedAt:iso(coverage.lastRecorded),
+    firstSitewideAt:iso(coverage.firstSitewide),
+    includesLegacy:coverage.firstSitewide===null||start<coverage.firstSitewide||events.some(e=>e.measurementVersion!==2),
+    partialHistory:coverage.firstRecorded===null||start<coverage.firstRecorded,
+    isHistorical:bounds.historical,timeZone:ANALYTICS_TIME_ZONE,windowStart:iso(start),windowEnd:iso(now),
+    sessionEndSamples:duration.count
+  };
 
   const sessionStarts = getSessionStarts(events);
   const visits = sessionStarts.length;
@@ -748,27 +729,15 @@ function buildAnalyticsStats(range = "30d", fromDate = "", toDate = "") {
   ).length;
 
   // Daily traffic follows the selected range.
-  const dayMap = new Map();
-  const firstDay = new Date(start);
-  firstDay.setUTCHours(0, 0, 0, 0);
-  const lastDay = new Date(now);
-  lastDay.setUTCHours(0, 0, 0, 0);
-  for (let date = new Date(firstDay); date <= lastDay; date.setUTCDate(date.getUTCDate() + 1)) {
-    const key = date.toISOString().slice(0, 10);
-    dayMap.set(key, { date: key, visits: 0, pageviews: 0 });
+  const dayMap=dailyBuckets(start,now);
+  for(const session of sessionStarts){
+    const day=dayMap.get(calendarKey(Number(session.ts)));
+    if(day)day.visits++;
   }
-
-  for (const session of sessionStarts) {
-    const key = new Date(Number(session.ts)).toISOString().slice(0, 10);
-    if (!dayMap.has(key)) continue;
-    dayMap.get(key).visits++;
-  }
-
-  for (const event of events) {
-    if (event.type !== "pageview") continue;
-    const key = new Date(Number(event.ts)).toISOString().slice(0, 10);
-    if (!dayMap.has(key)) continue;
-    dayMap.get(key).pageviews++;
+  for(const event of events){
+    if(event.type!=="pageview")continue;
+    const day=dayMap.get(calendarKey(Number(event.ts)));
+    if(day)day.pageviews++;
   }
 
   const eventCounts = countBy(events, "type");
@@ -788,21 +757,31 @@ function buildAnalyticsStats(range = "30d", fromDate = "", toDate = "") {
   const sessionCounts = new Map();
   for (const e of sessionStarts) if (e.visitorId) sessionCounts.set(e.visitorId, (sessionCounts.get(e.visitorId) || 0) + 1);
   const returningVisitors = [...sessionCounts.values()].filter(n => n > 1).length;
-  const entryPages = countBy(sessionStarts, "path");
-  const normalizedEntryPages = countBy(sessionStarts.map(e => ({ ...e, canonicalPath: analyticsCanonicalPath(e.path) })), "canonicalPath");
+  // For ongoing sessions, don't relabel the first event inside a report window as an entry.
+  const selectedSessionIds=new Set(sessionStarts.map(e=>e.sessionId));
+  const entryBySession=new Map();
+  for(const e of analyticsEvents){
+    if(e.type!=="pageview"||!selectedSessionIds.has(e.sessionId)||Number(e.ts)>now)continue;
+    const prior=entryBySession.get(e.sessionId);
+    if(!prior||Number(e.ts)<Number(prior.ts))entryBySession.set(e.sessionId,e);
+  }
+  const entries=[...entryBySession.values()];
+  const attributedStarts=sessionStarts.map(e=>entryBySession.get(e.sessionId)||e);
+  const entryPages=countBy(entries,"path");
+  const normalizedEntryPages=countBy(entries.map(e=>({...e,canonicalPath:analyticsCanonicalPath(e.path)})),"canonicalPath");
   const interactions = countBy(events.filter(e => ["click","map_click","section_view","video_open","download"].includes(e.type)), "type");
   const earliestStoredAt = analyticsEvents.length ? new Date(analyticsEvents.reduce((min,e)=>Math.min(min,Number(e.ts)||Date.now()),Date.now())).toISOString() : null;
   const latestStoredAt = analyticsEvents.length ? new Date(analyticsEvents.reduce((max,e)=>Math.max(max,Number(e.ts)||0),0)).toISOString() : null;
   const sourceDetail = (() => {
     const map = new Map();
-    for (const e of sessionStarts) {
+    for (const e of attributedStarts) {
       const ref = String(e.referrer || "").trim();
       let host = "";
       try { host = new URL(ref).hostname.toLowerCase().replace(/^www\./, ""); } catch {}
       const rawPath = String(e.path || "");
       const query = rawPath.includes("?") ? rawPath.slice(rawPath.indexOf("?") + 1) : "";
       const params = new URLSearchParams(query);
-      const campaign = String(params.get("utm_source") || "").toLowerCase().slice(0, 60);
+      const campaign = String(e.campaignSource || params.get("utm_source") || "").toLowerCase().slice(0, 60);
       let name = "Doğrudan / bilinmiyor";
       let detail = "Doğrudan / bilinmiyor";
       if (campaign && /^(ig|instagram|fb|facebook|youtube|yt|x|twitter|linkedin|tiktok)$/.test(campaign)) {
@@ -845,12 +824,16 @@ function buildAnalyticsStats(range = "30d", fromDate = "", toDate = "") {
       ["Proje çıktıları", "outputs"],
       ["Yeşil Zekâ Atölyesi", "workshop"],
       ["Videolar", "videos"],
-      ["E-Merkez", "ecenter"]
+      ["E-Merkez", "ecenter"],
+      ["Yeşil Rehber", "guide"],
+      ["Basında e-NetCoM", "press"]
     ];
     const classify = (e) => {
       const path = String(e.path || "").split("?")[0].toLowerCase();
       const section = String(e.section || "").toLowerCase().replace(/^#/, "");
       const target = String(e.target || "").toLowerCase();
+      if (section==="rehber"||/^(?:\/(?:en|de))?\/(?:rehber|guide|ratgeber)(?:\/|$)/.test(path)) return "guide";
+      if (section==="basinda"||/^(?:\/(?:en|de))?\/(?:basinda|press|presse)\.html$/.test(path)) return "press";
       if (/^\/(?:en\/|de\/)?cop31(?:\/|\.html|$)/.test(path) || section === "cop31" || section === "cop31-panel") return "cop31";
       if (/^\/(?:en\/|de\/)?(?:egitimler|training|gallery|galeri)(?:\.html|\/|$)/.test(path) || ["egitimler","training","gallery","galeri","iller","education"].includes(section)) return "education";
       if (["ciktilar","outputs","project-outputs"].includes(section) || /^\/(?:en\/|de\/)?(?:ciktilar|outputs)(?:\.html|\/|$)/.test(path)) return "outputs";
@@ -875,7 +858,8 @@ function buildAnalyticsStats(range = "30d", fromDate = "", toDate = "") {
 
   return {
     generatedAt: new Date().toISOString(),
-    periodComparison: range === "all" ? null : analyticsPeriodComparison(bounds),
+    periodComparison: analyticsPeriodComparison(bounds,coverage),
+    measurement,
     range,
     totalEvents: events.length,
     storedEventsTotal: analyticsEvents.length,
@@ -891,17 +875,15 @@ function buildAnalyticsStats(range = "30d", fromDate = "", toDate = "") {
     pagesPerSession: visits ? Math.round(pageviews / visits * 100) / 100 : 0,
     sessionsPerVisitor: visitors.size ? Math.round(visits / visitors.size * 100) / 100 : 0,
     returningVisitorsWithinRange: returningVisitors,
-    singlePageSessionShare: sessionPages.size ? Math.round(singlePageSessions / sessionPages.size * 1000) / 10 : null,
+    singlePageSessionShare: !measurement.includesLegacy&&sessionPages.size ? Math.round(singlePageSessions / sessionPages.size * 1000) / 10 : null,
     sourceCategories,
     socialPlatforms,
     interactions,
     projectInteractions,
     visits,
     uniqueVisitors: visitors.size,
-    activeVisitors: activeSessions.size,
-    averageSessionSeconds: durationCount
-      ? Math.round(durationTotal / durationCount)
-      : 0,
+    activeVisitors: bounds.historical?null:active.size,
+    averageSessionSeconds: duration.average,
     sections,
     languages,
     devices,
@@ -1086,18 +1068,10 @@ function xlsxDrawingXml(){
 }
 
 function buildReportWorkbook(range, fromDate, toDate) {
-  const bounds = getRangeBounds(range, fromDate, toDate);
-  const start = bounds.start, end = bounds.end;
+  const stats=buildAnalyticsStats(range,fromDate,toDate);
+  const start=Date.parse(stats.measurement.windowStart),end=Date.parse(stats.measurement.windowEnd);
   const events = analyticsEvents.filter(e => Number(e.ts) >= start && Number(e.ts) <= end);
   const sessions = getSessionStarts(events);
-  const visitors = new Set(events.map(e => e.visitorId).filter(Boolean));
-  let durationTotal = 0, durationCount = 0;
-  for (const e of events) {
-    if (e.type === "session_end") {
-      const sec = Number(e.meta);
-      if (Number.isFinite(sec) && sec >= 0 && sec <= 86400) { durationTotal += sec; durationCount++; }
-    }
-  }
 
   const sectionCounts = countAll(events.filter(e => e.type === "section_view"), "section");
   // Keep the exported language sheet consistent with the dashboard:
@@ -1127,25 +1101,20 @@ function buildReportWorkbook(range, fromDate, toDate) {
   const downloadCounts = countTargetsAll(events, "download");
   const eCenter = events.filter(e=>["click","video_open","download"].includes(e.type)&&isEMerkezEvent(e)).length;
 
-  const dayMap=new Map();
-  const dayCount=Math.max(1,Math.floor((end-start)/86400000)+1);
-  for(let i=dayCount-1;i>=0;i--){const d=new Date(end-i*86400000),k=d.toISOString().slice(0,10);dayMap.set(k,{date:k,visits:0,pageviews:0});}
-  for(const e of sessions){const k=new Date(Number(e.ts)).toISOString().slice(0,10);if(dayMap.has(k))dayMap.get(k).visits++;}
-  for(const e of events){if(e.type!=="pageview")continue;const k=new Date(Number(e.ts)).toISOString().slice(0,10);if(dayMap.has(k))dayMap.get(k).pageviews++;}
-
   const labelRange = range==="custom" ? `${fromDate} – ${toDate}` : range==="all" ? "Tüm kayıtlar" : ({"24h":"Son 24 saat","7d":"Son 7 gün","30d":"Son 30 gün","90d":"Son 90 gün","1y":"Son 1 yıl"}[range]||range);
   const summary=[
     ["e-NetCoM ANALİTİK RAPORU"],
     ["Rapor dönemi",labelRange],
-    ["Başlangıç",new Date(start).toLocaleString("tr-TR")],
-    ["Bitiş",new Date(end).toLocaleString("tr-TR")],
-    ["Toplam ziyaret (oturum)",sessions.length],
-    ["Tekil ziyaretçi",visitors.size],
-    ["Ortalama oturum (sn)",durationCount?Math.round(durationTotal/durationCount):0],
+    ["Başlangıç",new Date(start).toLocaleString("tr-TR",{timeZone:ANALYTICS_TIME_ZONE})],
+    ["Bitiş",new Date(end).toLocaleString("tr-TR",{timeZone:ANALYTICS_TIME_ZONE})],
+    ["Toplam ziyaret (oturum)",stats.visits],
+    ["Tekil tarayıcı kimliği",stats.uniqueVisitors],
+    ["Kapanışı ölçülen ort. oturum (sn)",stats.averageSessionSeconds??"Örnek yok"],
     ["Toplam analytics olayı",events.length],
-    ["e-Merkez etkileşimi",eCenter]
+    ["e-Merkez etkileşimi",eCenter],
+    ["Ölçüm kapsamı",reportMeasurementNote(stats)]
   ];
-  const daily=[["Tarih","Ziyaret (oturum)","Sayfa görüntüleme"],...dayMap.values()].map(x=>Array.isArray(x)?x:[x.date,x.visits,x.pageviews]);
+  const daily=[["Tarih (Türkiye)","Ziyaret (oturum)","Sayfa görüntüleme"],...stats.daily.map(x=>[x.date,x.visits,x.pageviews])];
   const twoCol=(title,items)=>[[title,"Sayım"],...items.map(([n,c])=>[n,c])];
   const sheets=[
     ["Genel Özet",summary],
@@ -1157,7 +1126,10 @@ function buildReportWorkbook(range, fromDate, toDate) {
     ["Diller",twoCol("Dil",languageCounts)],
     ["Cihazlar",twoCol("Cihaz",deviceCounts)],
     ["Giriş Kaynakları",twoCol("Kaynak",referrerCounts)],
-    ["Olay Türleri",twoCol("Olay",translateCounts(countAll(events,"type"),eventNames))]
+    ["Olay Türleri",twoCol("Olay",translateCounts(countAll(events,"type"),eventNames))],
+    ["Görüntülenen Sayfalar",twoCol("Sayfa",stats.normalizedPages.map(x=>[x.name,x.count]))],
+    ["Giriş Sayfaları",twoCol("Sayfa",stats.normalizedEntryPages.map(x=>[x.name,x.count]))],
+    ["Kaynak Grupları",twoCol("Kaynak",stats.sourceCategories.map(x=>[x.name,x.count]))]
   ];
 
   const workbookSheets=sheets.map((_,i)=>`<sheet name="${xmlEscape(sheets[i][0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("");
@@ -1480,7 +1452,7 @@ function trafficInsight(daily){
  return "Günlük trafikte en yüksek değer "+peak.date+" tarihinde "+peak.visits+" oturumla kaydedilmiştir. Aktif gün ortalaması "+Math.round(avg)+" oturumdur.";
 }
 function reportPct(n,total){return total?Math.round((Number(n)||0)*1000/total)/10:0;}
-function reportDuration(sec){sec=Math.max(0,Number(sec)||0);const m=Math.floor(sec/60),ss=Math.round(sec%60);return m?m+" dk "+ss+" sn":ss+" sn";}
+function reportDuration(sec){if(sec==null)return "Ölçülemedi";sec=Math.max(0,Number(sec)||0);const m=Math.floor(sec/60),ss=Math.round(sec%60);return m?m+" dk "+ss+" sn":ss+" sn";}
 function analyticsBarTable(title,items,total,maxItems=8){
  const rows=(items||[]).slice(0,maxItems); if(!rows.length)return docxP("Veri bulunmuyor.",{color:"6B7F77",size:18,after:120});
  const max=Math.max(1,...rows.map(x=>Number(x.count)||0));
@@ -1501,11 +1473,19 @@ function topInsight(items,total,label){
  const x=(items||[])[0];if(!x)return "Bu başlıkta yeterli veri bulunmamaktadır.";
  const pct=reportPct(x.count,total);return label+" içinde en yüksek pay "+x.name+" kategorisindedir ("+x.count+", %"+pct+").";
 }
+function reportMeasurementNote(stats){
+  const m=stats.measurement;
+  const notes=["Tarihler Türkiye saatine göredir. Tekil kimlik kişi değil, ölçüme izin veren tarayıcı kimliğidir."];
+  if(m.partialHistory)notes.push("Seçilen dönemin tamamı için kayıt yok.");
+  if(m.includesLegacy)notes.push("Önceki ölçüm alt sayfaları kapsamaz; yeni ölçüm yalnızca izin verilen ziyaretleri kaydeder.");
+  if(!m.sessionEndSamples)notes.push("Ortalama süre için ölçülen kapanış yok.");
+  return notes.join(" ");
+}
 function buildAnalyticsEvaluationDocx(range="30d",fromDate="",toDate=""){
  const st=buildAnalyticsStats(range,fromDate,toDate),bounds=getRangeBounds(range,fromDate,toDate);
  const now=new Date(),date=now.toLocaleDateString("tr-TR",{day:"2-digit",month:"long",year:"numeric",timeZone:"Europe/Istanbul"}),time=now.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Europe/Istanbul"});
  const rangeLabel=range==="custom"?fromDate+" – "+toDate:range==="all"?"Tüm kayıtlar":({"24h":"Son 24 saat","7d":"Son 7 gün","30d":"Son 30 gün","90d":"Son 90 gün","1y":"Son 1 yıl"}[range]||range);
- const visits=st.visits||0,unique=st.uniqueVisitors||0,events=st.totalEvents||0,avg=st.averageSessionSeconds||0;
+ const visits=st.visits||0,unique=st.uniqueVisitors||0,events=st.totalEvents||0,avg=st.averageSessionSeconds;
  const returning=Math.max(0,visits-unique),uniqueRate=reportPct(unique,visits),returnRate=reportPct(returning,visits);
  const devices=cleanAnalyticsItems(st.devices,"device"),languages=cleanAnalyticsItems(st.languages,"language"),sections=cleanAnalyticsItems(st.sections,"section"),downloads=cleanAnalyticsItems(st.downloads,"download"),videos=cleanVideoItems(st.videoOpens),referrers=cleanAnalyticsItems(st.referrers,"referrer");
  const deviceText=topInsight(devices,visits,"Cihaz dağılımı"),langText=topInsight(languages,visits,"Dil dağılımı"),refText=topInsight(referrers,visits,"Trafik kaynakları");
@@ -1521,7 +1501,8 @@ function buildAnalyticsEvaluationDocx(range="30d",fromDate="",toDate=""){
  body+=docxP("e-NetCoM Yönetim Merkezi · enetcomproject.com",{align:"center",bold:true,color:"173F34",size:18});
  body+=docxPageBreak();
  body+=docxP("YÖNETİCİ ÖZETİ",{style:"Heading1",bold:true,color:"176B52",size:29,after:130});
- body+=docxP("Seçilen dönemde e-NetCoM web sitesi "+visits+" oturum ve "+unique+" tekil ziyaretçi üretmiştir. Tekil ziyaretçilerin oturumlara oranı %"+uniqueRate+" düzeyindedir. Ortalama oturum süresi "+reportDuration(avg)+" olarak ölçülmüş, toplam "+events+" analitik etkileşim kaydedilmiştir. e-Merkez alanında "+st.eCenterInteractions+" etkileşim gerçekleşmiştir.",{size:20,after:170});
+ body+=docxP("Seçilen dönemde e-NetCoM web sitesi "+visits+" oturum ve "+unique+" tekil tarayıcı kimliği kaydetmiştir. Tekil tarayıcı kimliklerinin oturumlara oranı %"+uniqueRate+" düzeyindedir. Ortalama oturum süresi "+reportDuration(avg)+" olarak ölçülmüş, toplam "+events+" analitik etkileşim kaydedilmiştir. e-Merkez alanında "+st.eCenterInteractions+" etkileşim gerçekleşmiştir.",{size:20,after:170});
+ body+=docxP(reportMeasurementNote(st),{color:"4E6B61",size:18,after:120});
  body+=docxP("TEMEL GÖSTERGELER",{style:"Heading1",bold:true,color:"176B52",size:28,after:110});
  for(const x of [["Toplam ziyaret",visits+" oturum"],["Tekil ziyaretçi",String(unique)],["Tekil ziyaretçi üzerindeki ek oturum",returning+" (%"+returnRate+")"],["Ortalama oturum",reportDuration(avg)],["Toplam analitik olayı",String(events)],["e-Merkez etkileşimi",String(st.eCenterInteractions)]]) body+=docxP(x[0]+": "+x[1],{bold:true,color:"173F34",size:20,after:65});
  body+=docxP("ÖNE ÇIKAN BULGULAR",{style:"Heading1",bold:true,color:"176B52",size:28,before:220,after:100});
@@ -1572,12 +1553,12 @@ function printShell(title,subtitle,body){
  '</style></head><body>'+body+'<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),350));</script></body></html>';
 }
 function buildAnalyticsPrintHtml(range="30d",fromDate="",toDate=""){
- const st=buildAnalyticsStats(range,fromDate,toDate),visits=st.visits||0,unique=st.uniqueVisitors||0,events=st.totalEvents||0,avg=st.averageSessionSeconds||0;
+ const st=buildAnalyticsStats(range,fromDate,toDate),visits=st.visits||0,unique=st.uniqueVisitors||0,events=st.totalEvents||0,avg=st.averageSessionSeconds;
  const devices=cleanAnalyticsItems(st.devices,"device"),languages=cleanAnalyticsItems(st.languages,"language"),sections=cleanAnalyticsItems(st.sections,"section"),downloads=cleanAnalyticsItems(st.downloads,"download"),videos=cleanVideoItems(st.videoOpens),referrers=cleanAnalyticsItems(st.referrers,"referrer"),provinces=st.provinceViews||[];
  const label=range==="custom"?fromDate+" – "+toDate:range==="all"?"Tüm kayıtlar":({"24h":"Son 24 saat","7d":"Son 7 gün","30d":"Son 30 gün","90d":"Son 90 gün","1y":"Son 1 yıl"}[range]||range);
  const now=new Date(),stamp=now.toLocaleDateString("tr-TR",{day:"2-digit",month:"long",year:"numeric",timeZone:"Europe/Istanbul"})+" · "+now.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Istanbul"})+" · Türkiye (UTC+3)";
- let body='<div class="page"><div class="top"></div><div class="brand">e-NetCoM</div><div class="network">ENVIRONMENTAL COMMUNICATION AND MEDIA NETWORK</div><div class="title">ANALİTİK DEĞERLENDİRME RAPORU</div><div class="subtitle">Web sitesi kullanım verilerinin yönetici odaklı analizi</div><div class="period">RAPOR DÖNEMİ<br><span style="color:#173f34;font-size:18px">'+printEsc(label)+'</span></div><div class="stats">'+visits+' oturum &nbsp; • &nbsp; '+unique+' tekil ziyaretçi &nbsp; • &nbsp; '+events+' analitik olayı</div><div class="meta">Oluşturulma: '+printEsc(stamp)+'<br><br><b>e-NetCoM Yönetim Merkezi · enetcomproject.com</b></div></div>';
- body+='<main class="content"><h1>Yönetici Özeti</h1><p>Seçilen dönemde e-NetCoM web sitesinde <b>'+visits+' oturum</b> ve <b>'+unique+' tekil ziyaretçi</b> kaydedilmiştir. Ortalama oturum süresi <b>'+printEsc(reportDuration(avg))+'</b>; toplam analitik etkileşim <b>'+events+'</b> olarak ölçülmüştür.</p><p class="note">'+printEsc(trafficInsight(st.daily))+'</p><h2>Temel Göstergeler</h2><div class="kpis"><div class="kpi">Toplam ziyaret<b>'+visits+'</b></div><div class="kpi">Tekil ziyaretçi<b>'+unique+'</b></div><div class="kpi">Ortalama oturum<b>'+printEsc(reportDuration(avg))+'</b></div><div class="kpi">e-Merkez etkileşimi<b>'+st.eCenterInteractions+'</b></div></div>'+printBars("Cihaz Dağılımı",devices,visits,6)+printBars("Dil Dağılımı",languages,visits,6)+printBars("Giriş Kaynakları",referrers,visits,8)+'</main>';
+ let body='<div class="page"><div class="top"></div><div class="brand">e-NetCoM</div><div class="network">ENVIRONMENTAL COMMUNICATION AND MEDIA NETWORK</div><div class="title">ANALİTİK DEĞERLENDİRME RAPORU</div><div class="subtitle">Web sitesi kullanım verilerinin yönetici odaklı analizi</div><div class="period">RAPOR DÖNEMİ<br><span style="color:#173f34;font-size:18px">'+printEsc(label)+'</span></div><div class="stats">'+visits+' oturum &nbsp; • &nbsp; '+unique+' tekil tarayıcı kimliği &nbsp; • &nbsp; '+events+' analitik olayı</div><div class="meta">Oluşturulma: '+printEsc(stamp)+'<br><br><b>e-NetCoM Yönetim Merkezi · enetcomproject.com</b></div></div>';
+ body+='<main class="content"><h1>Yönetici Özeti</h1><p>Seçilen dönemde e-NetCoM web sitesinde <b>'+visits+' oturum</b> ve <b>'+unique+' tekil tarayıcı kimliği</b> kaydedilmiştir. Ortalama oturum süresi <b>'+printEsc(reportDuration(avg))+'</b>; toplam analitik etkileşim <b>'+events+'</b> olarak ölçülmüştür.</p><p class="note">'+printEsc(trafficInsight(st.daily))+'</p><h2>Temel Göstergeler</h2><div class="kpis"><div class="kpi">Toplam ziyaret<b>'+visits+'</b></div><div class="kpi">Tekil tarayıcı kimliği<b>'+unique+'</b></div><div class="kpi">Ortalama oturum<b>'+printEsc(reportDuration(avg))+'</b></div><div class="kpi">e-Merkez etkileşimi<b>'+st.eCenterInteractions+'</b></div></div>'+printBars("Cihaz Dağılımı",devices,visits,6)+printBars("Dil Dağılımı",languages,visits,6)+printBars("Giriş Kaynakları",referrers,visits,8)+'<p class="note">'+printEsc(reportMeasurementNote(st))+'</p></main>';
  body+='<main class="content pagebreak"><h1>İçerik Performansı</h1>'+printBars("En Çok Görüntülenen Bölümler",sections,sections.reduce((a,x)=>a+x.count,0),10)+printBars("En Çok Açılan Videolar",videos,videos.reduce((a,x)=>a+x.count,0),10)+printBars("En Çok İndirilen İçerikler",downloads,downloads.reduce((a,x)=>a+x.count,0),10)+'</main>';
  body+='<main class="content pagebreak"><h1>Coğrafi Etkileşim</h1>'+printBars("İl Haritası Etkileşimleri",provinces,provinces.reduce((a,x)=>a+x.count,0),15)+'<h2>Metodoloji</h2><p class="note">İl verileri ziyaretçinin fiziksel konumunu değil, e-NetCoM Türkiye haritasında açılan il detaylarını ifade eder. Rapor seçilen tarih filtresindeki anonim analitik kayıtlardan otomatik üretilir.</p></main>';
  return printShell("e-NetCoM Analitik Değerlendirme Raporu","",body);
@@ -1590,15 +1571,16 @@ function buildReleasePrintHtml(lang="tr"){
  return printShell(title,sub,body);
 }
 
-app.get("/api/admin/analytics-report.print",requireAdmin,(req,res)=>{const {range,fromDate,toDate}=reportRangeFromReq(req);res.type("html").send(buildAnalyticsPrintHtml(range,fromDate,toDate));});
+app.get("/api/admin/analytics-report.print",requireAdmin,(req,res)=>{const {range,fromDate,toDate}=reportRangeFromReq(req);if(invalidCustomRange(range,fromDate,toDate))return res.status(400).type("text/plain").send("Geçerli bir tarih aralığı seçin.");res.type("html").send(buildAnalyticsPrintHtml(range,fromDate,toDate));});
 app.get("/api/admin/release-notes.print",requireAdmin,(req,res)=>{const lang=String(req.query.lang||"tr").toLowerCase()==="en"?"en":"tr";res.type("html").send(buildReleasePrintHtml(lang));});
 
-app.get("/api/admin/analytics-report.docx",requireAdmin,(req,res)=>{try{const range=["24h","7d","30d","90d","1y","all","custom"].includes(req.query.range)?req.query.range:"30d",fromDate=String(req.query.from||""),toDate=String(req.query.to||"");const buffer=buildAnalyticsEvaluationDocx(range,fromDate,toDate),stamp=new Date().toISOString().slice(0,10);res.setHeader("Content-Type","application/vnd.openxmlformats-officedocument.wordprocessingml.document");res.setHeader("Content-Disposition",'attachment; filename="e-NetCoM_Analitik_Degerlendirme_Raporu_'+stamp+'.docx"');res.setHeader("Cache-Control","no-store");res.send(buffer);}catch(err){console.error("Analytics evaluation DOCX error:",err);res.status(500).json({error:"Analitik değerlendirme raporu oluşturulamadı."});}});
+app.get("/api/admin/analytics-report.docx",requireAdmin,(req,res)=>{try{const range=["24h","7d","30d","90d","1y","all","custom"].includes(req.query.range)?req.query.range:"30d",fromDate=String(req.query.from||""),toDate=String(req.query.to||"");if(invalidCustomRange(range,fromDate,toDate))return res.status(400).json({error:"Geçerli bir tarih aralığı seçin."});const buffer=buildAnalyticsEvaluationDocx(range,fromDate,toDate),stamp=new Date().toISOString().slice(0,10);res.setHeader("Content-Type","application/vnd.openxmlformats-officedocument.wordprocessingml.document");res.setHeader("Content-Disposition",'attachment; filename="e-NetCoM_Analitik_Degerlendirme_Raporu_'+stamp+'.docx"');res.setHeader("Cache-Control","no-store");res.send(buffer);}catch(err){console.error("Analytics evaluation DOCX error:",err);res.status(500).json({error:"Analitik değerlendirme raporu oluşturulamadı."});}});
 
 app.get("/api/admin/report.xlsx", requireAdmin, (req, res) => {
   const range = ["24h","7d","30d","90d","1y","all","custom"].includes(req.query.range) ? req.query.range : "30d";
   const fromDate = String(req.query.from || "");
   const toDate = String(req.query.to || "");
+  if(invalidCustomRange(range,fromDate,toDate))return res.status(400).json({error:"Geçerli bir tarih aralığı seçin."});
   const workbook = buildReportWorkbook(range, fromDate, toDate);
   const stamp = new Date().toISOString().slice(0,10);
   res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -1670,60 +1652,13 @@ app.get("/api/admin/stats", requireAdmin, async (req, res) => {
   const fromDate = String(req.query.from || "");
   const toDate = String(req.query.to || "");
 
-  let youtube = null;
-  try {
-    if (youtubeApiKey) {
-      const now = Date.now();
-      if (youtubeStatsCache.data && youtubeStatsCache.expiresAt > now) {
-        youtube = youtubeStatsCache.data;
-      } else {
-        const channel = await getChannel();
-        const playlists = await getChannelPlaylists(channel.id);
-        const oneMinutePlaylist = findPlaylist(playlists, ["1 dakikada"]);
-        const publicSpotsPlaylist = findPlaylist(playlists, ["kamu spot"]);
-        const interactivePlaylists = playlists.filter(playlist => {
-          const title = String(playlist.snippet?.title || "").toLowerCase();
-          return [
-            "iklim krizi ve medya",
-            "iklim krizi ile mücadele projeleri",
-            "çevresel yurttaşlık",
-            "sürdürülebilir gıda",
-            "sürdürülebilir tüketim",
-            "atık yönetimi ve geri dönüşüm",
-            "enerji ve kaynak verimliliği"
-          ].some(name => title.includes(name));
-        });
-
-        const [oneMinute, publicSpots, interactiveViews] = await Promise.all([
-          getPlaylistViews(oneMinutePlaylist?.id),
-          getPlaylistViews(publicSpotsPlaylist?.id),
-          Promise.all(
-            interactivePlaylists.map(p => getPlaylistViews(p.id))
-          ).then(values => values.reduce((total, value) => total + value, 0))
-        ]);
-
-        youtube = {
-          totalViews: Number(channel.statistics?.viewCount || 0),
-          oneMinute,
-          interactive: interactiveViews,
-          publicSpots,
-          updatedAt: new Date().toISOString()
-        };
-
-        youtubeStatsCache = {
-          data: youtube,
-          expiresAt: now + 30 * 60 * 1000
-        };
-      }
-    }
-  } catch (error) {
-    console.warn("Admin YouTube stats error:", error.message);
-  }
-
+  if(invalidCustomRange(range,fromDate,toDate))return res.status(400).json({error:"Geçerli bir tarih aralığı seçin."});
+  let youtube=null;
+  try{youtube=await getYoutubeSummary();}catch{}
+  res.set("Cache-Control","private, no-store");
   res.json({
     ...buildAnalyticsStats(range, fromDate, toDate),
-    youtube,
-    storageFile: ANALYTICS_FILE
+    youtube
   });
 });
 

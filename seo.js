@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 const origin='https://enetcomproject.com';
+const analyticsScripts='<script src="/analytics.js" defer></script><script src="/consent.js" defer></script>';
+const attachAnalytics=html=>html.replace(/<\/head>/i,analyticsScripts+'</head>');
 const pages=['/','/proje.html','/egitimler.html','/uluslararasi.html','/veritabani.html','/ciktilar.html','/gallery.html','/cop31.html'];
 const titles={
  '/':['e-NetCoM | Doğanın Enerjileri Bizimle','e-NetCoM | Environmental Communication and Youth Leadership','e-NetCoM | Umweltkommunikation und Jugendführung'],
@@ -174,7 +176,7 @@ export function installSeo(app,dir){
   if(!Number.isSafeInteger(page)||page<1)return res.sendStatus(404);
   const html=resourceCatalogueHtml(dir,lang,page);
   if(!html)return res.sendStatus(404);
-  res.type('html').send(html);
+  res.type('html').send(attachAnalytics(html));
  });
 
  // The verification key stays in Render configuration, outside Git history.
@@ -189,6 +191,13 @@ export function installSeo(app,dir){
   if(req.path.startsWith('/qa/')||req.path.startsWith('/api/admin/')||['/yonetim','/yonetim.html'].includes(req.path))res.set('X-Robots-Tag','noindex, nofollow');
   if(req.path==='/index.html')return res.redirect(301,'/'+req.url.slice('/index.html'.length));
   next();
+ });
+ // Published static press/guide pages do not pass through the dynamic SEO handler.
+ // Only these public HTML routes are wrapped; other static assets and admin routes are unchanged.
+ app.get(/^\/(?:basinda\.html|en\/press\.html|de\/presse\.html|(?:rehber|en\/guide|de\/ratgeber)\/(?:[a-z0-9-]+\/)?(?:index\.html)?)$/, (req,res,next)=>{
+  const file=path.join(dir,'public',req.path.endsWith('/')?req.path+'index.html':req.path);
+  try{res.type('html').send(attachAnalytics(readSeoFile(file)));}
+  catch(e){if(e.code==='ENOENT'||e.code==='ENOTDIR')return next();return next(e);}
  });
  // Only published gallery locations should create indexable SEO URLs.
  // This list is derived from the sitemap to avoid maintaining a second city registry.
@@ -283,7 +292,7 @@ export function installSeo(app,dir){
     ]
   };
   const schemaTags=(req.path==='/'?[webpage]:[webpage,breadcrumbs]).map(obj=>'<script type="application/ld+json">'+JSON.stringify(obj).replace(/</g,'\\u003c')+'</script>').join('');
-  html=html.replace('</head>',tags+schemaTags+'<script src="/seo.js" defer></script><script src="/consent.js" defer></script>' + (req.path==='/'?'<script src="/province-participation.js" defer></script>':'') + '</head>');
+  html=html.replace('</head>',tags+schemaTags+'<script src="/seo.js" defer></script>' + (req.path==='/'?'<script src="/province-participation.js" defer></script>':'') + '</head>');
   if(req.path==='/gallery.html'&&!req.query.city){
     // One registry for sitemap, canonical URLs, and the browsable archive index.
     const cities=[...knownGalleryCities.values()].sort((a,b)=>a.localeCompare(b,'tr'));
@@ -297,6 +306,6 @@ export function installSeo(app,dir){
   }
 
   // Keep HTML rendering stable; do not apply malformed regex cleanup here.
-  res.type('html').send(html);
+  res.type('html').send(attachAnalytics(html));
  });
 }

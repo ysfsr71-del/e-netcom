@@ -4385,57 +4385,6 @@ document.addEventListener('keydown', function(e){
   $('youtubeStatsRefresh')?.addEventListener('click',load);
 })();
 </script>
-<script id="enetcom-analytics-lite">
-(function(){
-  'use strict';
-  var KEY='enetcom_a1', visitorId=sessionStorage.getItem(KEY+'_v')||localStorage.getItem(KEY+'_v'), sessionId=sessionStorage.getItem(KEY+'_s');
-  function id(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)}
-  if(!visitorId){visitorId=id();try{localStorage.setItem(KEY+'_v',visitorId)}catch(e){}}
-  if(!sessionId){sessionId=id();try{sessionStorage.setItem(KEY+'_s',sessionId)}catch(e){}}
-  var started=Date.now(), seen={}, lang=function(){return document.documentElement.dataset.lang||document.documentElement.lang||'tr'}, device=function(){return /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'mobile':'desktop'};
-  function send(type,extra,beacon){
-    var p={type:type,sessionId:sessionId,visitorId:visitorId,path:location.pathname+location.search,referrer:document.referrer||'direct',lang:lang(),device:device()};
-    if(extra)for(var k in extra)p[k]=extra[k];
-    var body=JSON.stringify(p);
-    try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon('/api/analytics/event',new Blob([body],{type:'application/json'}));return}}catch(e){}
-    try{fetch('/api/analytics/event',{method:'POST',headers:{'Content-Type':'application/json'},body:body,keepalive:true,cache:'no-store'}).catch(function(){});}catch(e){}
-  }
-  window.enetcomTrack=send;
-  send('pageview');
-  send('language',{meta:lang()});
-  var lastLang=lang();
-  function trackLanguageChange(){
-    var now=lang();
-    if(now!==lastLang){lastLang=now;send('language',{meta:now});}
-  }
-  new MutationObserver(trackLanguageChange).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang','lang']});
-  if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting&&e.target.id&&!seen[e.target.id]){seen[e.target.id]=1;send('section_view',{section:e.target.id});}})},{rootMargin:'0px 0px -20% 0px',threshold:.05});
-    document.querySelectorAll('section[id],main[id]').forEach(function(el){io.observe(el)});
-  }
-  document.addEventListener('click',function(e){
-    var mapPath=e.target.closest&&e.target.closest('#turkeyMapMount [id^="TR"]');
-    var t=e.target.closest&&e.target.closest('[data-city],a[href$=".pdf"],a[href*="/assets/"],button[onclick*="playContent"],button[onclick*="playPlaylistIndex"],a');
-    if(!t&&!mapPath)return;
-    var city=(mapPath&&mapPath.dataset&&mapPath.dataset.city)||(t&&t.dataset&&t.dataset.city);
-    if(city){send('map_click',{section:'iller',target:city,meta:city});return}
-    if(!t)return;
-    var href=t.getAttribute('href')||'';
-    if(/\\.(pdf|zip|docx?|xlsx?)($|[?#])/i.test(href)){send('download',{section:t.closest('#network,#ciktilar,#veritabani')?.id||'',target:href,meta:t.textContent.trim().slice(0,120)});return}
-    var oc=t.getAttribute('onclick')||'';
-    if(oc.indexOf('playContent')>-1||oc.indexOf('playPlaylistIndex')>-1){
-      var card=t.closest&&t.closest('article,.video,.card');
-      var heading=card&&card.querySelector&&card.querySelector('h3,h2');
-      var videoTitle=((heading&&heading.textContent)||t.getAttribute('aria-label')||t.getAttribute('title')||t.textContent||'Video').trim().slice(0,120);
-      send('video_open',{section:t.closest('section[id]')?.id||'medya',target:videoTitle,meta:oc.slice(0,180)});return}
-    var db=t.closest&&t.closest('#veritabani');
-    if(db){send('click',{section:'veritabani',target:t.tagName.toLowerCase(),meta:t.textContent.trim().slice(0,120)});}
-  },{passive:true});
-  var hb=setInterval(function(){send('session_heartbeat')},90000);
-  function end(){clearInterval(hb);send('session_end',{meta:String(Math.round((Date.now()-started)/1000))},true)}
-  window.addEventListener('pagehide',end,{once:true});
-})();
-</script>
 <script id="tv-public-spot-link-script">
 document.querySelectorAll('[data-tv-public-spots="1"]').forEach(a=>a.addEventListener('click',()=>{setTimeout(()=>{const frame=document.getElementById('publicSpotFrame');const card=frame&&frame.closest('.media-archive');if(card)card.scrollIntoView({behavior:'smooth',block:'center'});},180);}));
 </script>
