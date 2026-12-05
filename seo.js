@@ -1,5 +1,9 @@
 import fs from 'fs';
+import {readEducationSummary} from './education-summary.js';
+import { injectEducationArchive } from './education-archive-ssr.js';
+import {parseDate} from './public/education-archive.js';
 import path from 'path';
+import {galleryMedia, galleryUrl, sitemapGalleryCities} from './gallery-seo.js';
 const origin='https://enetcomproject.com';
 const analyticsScripts='<script src="/analytics.js" defer></script><script src="/consent.js" defer></script>';
 const attachAnalytics=html=>html.replace(/<\/head>/i,analyticsScripts+'</head>');
@@ -69,26 +73,16 @@ function readSeoFile(file){
  seoFileCache.set(file,{mtimeMs:stat.mtimeMs,size:stat.size,text:value});
  return value;
 }
-// Training records are read from the existing archive; no duplicate SEO data is maintained.
-function trainingGalleryDetails(dir,city){
-  if(!city)return null;
-  try{
-    const source=readSeoFile(path.join(dir,'public','egitimler.html'));
-    const norm=v=>String(v).replace(/&amp;/g,'&').replace(/\s+/g,' ').trim().toLocaleLowerCase('tr-TR');
-    for(const match of source.matchAll(/<article class="record (face|online)"[^>]*>([\s\S]*?)<\/article>/g)){
-      const body=match[2],name=body.match(/<h3>([^<]+)<\/h3>/)?.[1];
-      if(!name)continue;
-      // A joint training record covers multiple cities; do not miss its
-      // participants merely because the heading lists several provinces.
-      const members=name.replace(/&amp;/g,'&').split(' · ')[0]
-        .replace(/\s+ve\s+/gi,',').split(/\s*[&,]\s*/).map(norm);
-      if(!members.includes(norm(city)))continue;
-      return {type:match[1],shared:members.length>1,date:body.match(/<p>([^<]*2026)<\/p>/)?.[1]||'',people:body.match(/<div class="people">([^<]*)<\/div>/)?.[1]||''};
-    }
-  }catch{}
-  return null;
-}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function trainingDescription(row,lang,city){
+  const date=row.when?new Intl.DateTimeFormat(lang==="en"?"en-GB":lang,{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(row.when):row.date;
+  const face=row.mode==="Yüz yüze";
+  const n=new Intl.NumberFormat(lang).format(row.participants);
+  const all=row.sharedTotal===undefined?"":new Intl.NumberFormat(lang).format(row.sharedTotal);
+  if(lang==="en")return 'e-NetCoM training in '+city+' · '+date+' · '+(face?'In person':'Online')+' · '+n+' participants'+(all?' in the province; '+all+' in the shared session':'')+'.';
+  if(lang==="de")return 'e-NetCoM-Schulung in '+city+' · '+date+' · '+(face?'Präsenz':'Online')+' · '+n+' Teilnehmende'+(all?' in der Provinz; '+all+' in der gemeinsamen Sitzung':'')+'.';
+  return 'e-NetCoM '+city+' eğitimi · '+date+' · '+row.mode+' · '+n+' katılımcı'+(all?' (il); ortak oturum toplamı: '+all:'')+'.';
+}
 // Render a small, factual preview of the existing e-Centre catalogue in the
 // initial HTML. The interactive browser search replaces this after JSON loads.
 let databasePreviewCache=null;
@@ -202,24 +196,47 @@ export function installSeo(app,dir){
  // Only published gallery locations should create indexable SEO URLs.
  // This list is derived from the sitemap to avoid maintaining a second city registry.
  const knownGalleryCities=new Map();
+ const galleryContents=new Map();
  try{
-  const sitemap=readSeoFile(path.join(dir,'public','sitemap.xml'));
-  for(const m of sitemap.matchAll(/<loc>([^<]*\/gallery\.html\?city=[^<]+)<\/loc>/g)){
-   const c=new URL(m[1].replace(/&amp;/g,'&')).searchParams.get('city');
-   if(c&&!knownGalleryCities.has(c.toLocaleLowerCase('tr-TR')))knownGalleryCities.set(c.toLocaleLowerCase('tr-TR'),c);
+  const publicDir=path.join(dir,'public');
+  const manifest=JSON.parse(readSeoFile(path.join(publicDir,'gallery-manifest.json')).replace(/^\uFEFF/,''));
+  const sitemap=readSeoFile(path.join(publicDir,'sitemap.xml'));
+  for(const city of sitemapGalleryCities(sitemap)){
+   const media=galleryMedia(city,manifest,publicDir);
+   if(!media.poster&&!media.photos.length)continue;
+   knownGalleryCities.set(city.toLocaleLowerCase('tr-TR'),city);
+   galleryContents.set(city,media);
   }
- }catch{}
+ }catch(error){console.error('Gallery SEO inventory:',error.message);}
+ const galleryTraining=new Map();
+ try{
+  const data=readEducationSummary(dir);
+  const totals=new Map(data.uniqueShared.map(row=>[row.sharedId,row.participants]));
+  const rows=[...data.trainings,...data.shared].map(row=>({...row,when:parseDate(row.date)}));
+  rows.sort((a,b)=>Number(b.when||0)-Number(a.when||0));
+  for(const row of rows){
+   if(!galleryTraining.has(row.city))galleryTraining.set(row.city,{...row,sharedTotal:totals.get(row.sharedId)});
+  }
+ }catch(error){console.error('Gallery training summary:',error.message);}
  app.get(pages,(req,res)=>{
   const lang=['en','de'].includes(req.query.lang)?req.query.lang:'tr', li=['tr','en','de'].indexOf(lang);
   const canonical=new URL(req.path,origin);
   const requestedGalleryCity=req.path==='/gallery.html'&&typeof req.query.city==='string'?req.query.city.slice(0,100).trim():null;
-  const galleryCity=requestedGalleryCity?(knownGalleryCities.size?knownGalleryCities.get(requestedGalleryCity.toLocaleLowerCase('tr-TR')):requestedGalleryCity):null;
-  if(requestedGalleryCity&&knownGalleryCities.size&&!galleryCity)res.set('X-Robots-Tag','noindex, follow');
+  const galleryCity=requestedGalleryCity?knownGalleryCities.get(requestedGalleryCity.toLocaleLowerCase('tr-TR')):null;
+  if(requestedGalleryCity&&!galleryCity)res.set('X-Robots-Tag','noindex, follow');
   if(galleryCity)canonical.searchParams.set('city',galleryCity);
   if(lang!=='tr')canonical.searchParams.set('lang',lang);
   const file=req.path==='/'?'index.html':req.path.slice(1);
   const localized=path.join(dir,'.cache','localized',lang,file);
   let html=readSeoFile(lang!=='tr'&&fs.existsSync(localized)?localized:path.join(dir,'public',file));
+  if(req.path==='/egitimler.html'){
+    try{html=injectEducationArchive(html,dir,lang);}
+    catch(error){console.error('Education archive:',error.message);return res.sendStatus(503);}
+  }
+  if(req.path==='/'&&lang!=='tr'){
+    const press=lang==='en'?'/en/press.html':'/de/presse.html';
+    html=html.replace(/(<a\b[^>]*\bdata-press-link(?:=""|(?=\s))[^>]*?\bhref=")\/basinda\.html(")/g,'$1'+press+'$2');
+  }
   if(req.path==='/veritabani.html'){
     const preview=databasePreview(dir,lang);
     if(preview)html=html.replace('<div id="results"></div>','<div id="results">'+preview+'</div>');
@@ -228,13 +245,28 @@ export function installSeo(app,dir){
     html=html.replace('<div id="results">','<p style="margin:12px 0"><a href="'+indexHref+'">'+indexLabel+' →</a></p><div id="results">');
   }
   let title=titles[req.path]?.[li] || (html.match(/<title>([\s\S]*?)<\/title>/i)?.[1]||'e-NetCoM');
-  const galleryDetails=galleryCity?trainingGalleryDetails(dir,galleryCity):null;
+  const galleryDetails=galleryCity?galleryTraining.get(galleryCity):null;
+  const gallerySummary=galleryDetails?trainingDescription(galleryDetails,lang,galleryCity):"";
   if(galleryCity)title=galleryCity+' | '+title;
   // Include a crawlable city heading without altering the client-side gallery controls.
   if(galleryCity){
     const label=lang==='en'?'Event Gallery':lang==='de'?'Veranstaltungsgalerie':'Etkinlik Galerisi';
     const marker='<h1 id="title">Eğitim Programı</h1>';
-    html=html.replace(marker,'<h1 id="title">'+esc(galleryCity+' · '+label)+'</h1>');
+    html=html.replace(marker,'<h1 id="title" data-seo-gallery>'+esc(galleryCity+' · '+label)+'</h1>'+
+      (gallerySummary?'<p class="gallery-training-summary">'+esc(gallerySummary)+'</p>':''));
+    const media=galleryContents.get(galleryCity);
+    const posterLabel={tr:'Program afişi',en:'Programme poster',de:'Programmplakat'}[lang];
+    const photosLabel={tr:'Etkinlik fotoğrafı',en:'Event photo',de:'Veranstaltungsfoto'}[lang];
+    const showPoster=media.poster&&(req.query.view==='poster'||!media.photos.length);
+    const sample=showPoster?media.poster:media.photos[0];
+    const mediaLabel=showPoster?posterLabel:photosLabel;
+    const isPdf=sample&&/\.pdf$/i.test(sample);
+    const viewLink=galleryUrl(galleryCity,lang)+'&view=poster';
+    const preview='<div class="notice">'+(sample?(isPdf
+      ?'<a href="'+esc(sample)+'">'+esc(posterLabel+' (PDF)')+'</a>'
+      :'<a href="'+esc(sample)+'"><img style="max-width:100%;height:auto" loading="lazy" src="'+esc(sample)+'" alt="'+esc(galleryCity+' · '+mediaLabel)+'"></a>'):'')
+      +(media.poster&&!showPoster?'<p><a href="'+esc(viewLink)+'">'+esc(posterLabel)+'</a></p>':'')+'</div>';
+    html=html.replace(/<div class="loading" id="loading">[^<]*<\/div>/,preview);
   }
   html=html.replace(/<title>[\s\S]*?<\/title>/i,'<title>'+esc(title)+'</title>');
   html=html.replace(/<link\b(?=[^>]*rel=["']canonical["'])[^>]*>/gi,'');
@@ -243,23 +275,7 @@ export function installSeo(app,dir){
   html=html.replace(/<meta\b(?=[^>]*(?:property|name)=["'](?:og:[^"']+|twitter:[^"']+)["'])[^>]*>/gi,'');
   // Localized documents retain their page-specific translated descriptions.
   let description=descriptions[req.path]?.[lang] || desc[lang] || descriptions['/'].tr;
-  if(galleryDetails){
-    const mode=galleryDetails.type==='face'?{tr:'yüz yüze',en:'in-person',de:'Präsenz'}:{tr:'çevrimiçi',en:'online',de:'Online'};
-    const participants=galleryDetails.people;
-    if(galleryDetails.shared){
-      description=lang==='en'
-        ?'e-NetCoM joint '+mode.en+' training including '+galleryCity+' on '+galleryDetails.date+' ('+participants+' across the joint session). Photos and programme.'
-        :lang==='de'
-        ?'e-NetCoM: Gemeinsame '+mode.de+'-Schulung mit '+galleryCity+' am '+galleryDetails.date+' ('+participants+' insgesamt). Fotos und Programm.'
-        :'e-NetCoM '+galleryCity+' ilini de kapsayan '+galleryDetails.date+' tarihli ortak '+mode.tr+' eğitim ('+participants+' toplam katılımcı). Fotoğraflar ve program.';
-    }else{
-      description=lang==='en'
-        ?'e-NetCoM '+galleryCity+' '+mode.en+' training on '+galleryDetails.date+' ('+participants+'). Explore event photos and programme materials.'
-        :lang==='de'
-        ?'e-NetCoM '+galleryCity+': '+mode.de+'-Schulung am '+galleryDetails.date+' ('+participants+'). Fotos und Programmmaterialien.'
-        :'e-NetCoM '+galleryCity+' '+mode.tr+' eğitimi: '+galleryDetails.date+', '+participants+'. Etkinlik fotoğrafları ve program akışı.';
-    }
-  }
+  if(gallerySummary)description=gallerySummary;
   // Replace existing meta description or insert it when absent.
   html=html.replace(/<meta\s+name=["']description["'][^>]*>/gi,'');
   html=html.replace('</head>','<meta name="description" content="'+esc(description)+'"></head>');

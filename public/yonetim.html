@@ -722,7 +722,8 @@ async function loadSeoHealth(force=false){
       sitemapLanguageAlternates:"Dil alternatifleri",
       cop31StructuredData:"COP31 yapılandırılmış veri",
       resourceIndexInSitemap:"E-Merkez kaynak dizini (3 dil)",
-      galleryFoldersInManifest:"Galeri klasörleri"
+      galleryFoldersInManifest:"Galeri dosyaları",
+      publishedProvinceGalleriesInSitemap:"Yayımlanan il galerileri site haritasında"
     };
     const results=Object.entries(d.checks||{}).map(([key,ok])=>
       (ok?"✓ ":"⚠ ")+(labels[key]||key));

@@ -292,7 +292,7 @@ async function legacyDiscover(){
 }
 
 async function main(){
-  applyGallerySeo();
+  if(!title.hasAttribute("data-seo-gallery"))applyGallerySeo();
   if(!city){
     title.textContent=lang==='en'?'Event galleries':lang==='de'?'Veranstaltungsgalerien':'Etkinlik galerileri';
     return;
@@ -304,7 +304,7 @@ async function main(){
     title.textContent=city+' · '+(lang==='en'?'Event Gallery':lang==='de'?'Veranstaltungsgalerie':'Etkinlik Galerisi');
   }
 
-  content.innerHTML='<div class="loading">'+L.loading+'</div>';
+  if(!title.hasAttribute('data-seo-gallery'))content.innerHTML='<div class="loading">'+L.loading+'</div>';
 
   let data;
   try{

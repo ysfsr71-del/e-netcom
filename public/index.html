@@ -1654,7 +1654,7 @@ footer .footer-page-nav a{display:inline-block;margin:0;color:#d7f2e7;font-size:
   <a href="/rehber/">Yeşil Rehber</a>
   <a href="#haberler">Projenin Hikâyesi</a>
   <a href="#etki">Projenin Sahadaki İzi</a>
-  <a href="/basinda.html">Basında e-NetCoM</a>
+  <a data-press-link href="/basinda.html">Basında e-NetCoM</a>
   <a href="#ciktilar">Proje Çıktıları</a>
 </div>
 </details>
@@ -1872,7 +1872,7 @@ footer .footer-page-nav a{display:inline-block;margin:0;color:#d7f2e7;font-size:
     </article>
   </div>
 
-  <a class="tv-dissemination enet-press-impact" href="/basinda.html" aria-label="Basında e-NetCoM: basın haberleri ve kamu spotları">
+  <a class="tv-dissemination enet-press-impact" data-press-link href="/basinda.html" aria-label="Basında e-NetCoM: basın haberleri ve kamu spotları">
     <div class="tv-dissemination-copy">
       <span class="tag">📰 MEDYA VE BASIN YAYGINLAŞTIRMASI</span>
       <h3>Basında e-NetCoM</h3>
@@ -3162,6 +3162,12 @@ function updateActionLabels(lang){
   }
   function setMeta(lang){
     updateMobileLabels(lang);
+    const pressHref={tr:'/basinda.html',en:'/en/press.html',de:'/de/presse.html'}[lang];
+    const pressAria={tr:'Basında e-NetCoM: basın haberleri ve kamu spotları',en:'e-NetCoM in the press: coverage and public service announcements',de:'e-NetCoM in der Presse: Berichte und öffentliche Informationsspots'}[lang];
+    document.querySelectorAll('[data-press-link]').forEach(a=>{
+      a.setAttribute('href',pressHref);
+      if(a.classList.contains('enet-press-impact'))a.setAttribute('aria-label',pressAria);
+    });
     document.documentElement.lang=lang;document.documentElement.dataset.lang=lang;
     document.title=lang==='en'?'e-NetCoM | Nature’s Energy with Us':lang==='de'?'e-NetCoM | Die Energie der Natur mit uns':'e-NetCoM | Doğanın Enerjileri Bizimle';
     const d=document.querySelector('meta[name="description"]');if(d)d.content=lang==='en'?'e-NetCoM – Nature’s Energy with Us: young leaders, environmental communication and media network.':lang==='de'?'e-NetCoM – Die Energie der Natur mit uns: junge Führungskräfte, Umweltkommunikation und Mediennetzwerk.':'e-NetCoM – Doğanın Enerjileri Bizimle: genç liderler, çevresel iletişim ve medya ağı.';

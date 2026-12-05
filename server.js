@@ -1,5 +1,6 @@
 import express from "express";
 import { installSeo } from "./seo.js";
+import { readEducationSummary } from "./education-summary.js";
 import OpenAI from "openai";
 import dotenv from "dotenv";
 import path from "path";
@@ -7,6 +8,7 @@ import { fileURLToPath } from "url";
 import crypto from "crypto";
 import fs from "fs";
 import {ANALYTICS_TIME_ZONE, analyticsCoverage, calendarKey, dailyBuckets, periodDuration, reportingBounds} from "./analytics-period.js";
+import {eligibleProvinceGalleries, galleryMedia, galleryUrl, sitemapGalleryCities} from "./gallery-seo.js";
 import {createPressArchiveReader} from "./press-archive.js";
 
 dotenv.config();
@@ -1146,6 +1148,7 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
+["2026-12-05","Eğitim arşivi ve il galerilerinin arama görünürlüğü iyileştirildi","Eğitim Arşivi’nin 43 oturumu üç dilde ilk sayfa yanıtına alındı. Medyası doğrulanan 30 il galerisinin üç dildeki adresleri site haritasına eklendi; SEO paneli yayımlanan galerilerle site haritasını karşılaştırıyor. İngilizce ve Almanca ana sayfalar kendi dillerindeki basın arşivlerine bağlandı."],
 ["2026-12-05","5 Aralık ortak çevrimiçi eğitim ve program afişi","Bitlis (25), Elazığ (23), Karabük (28), Kars (37) ve Tokat (34) için ortak çevrimiçi eğitim, tek oturum ve 147 katılımcı olarak kaydedildi. JPG program afişi beş ilin Program Akışı bağlantılarına eklendi. Bu kayıtla proje toplamı 43 eğitim, 67 il ve 2.953 katılımcıya ulaştı."],
 ["2026-12-05","Yönetim paneli ve mobil gezinme sadeleştirildi","Yönetim paneli Özet, Eğitimler, Ziyaretçiler, Medya ve Basın ile Raporlar olmak üzere beş sekmeye ayrıldı. Eğitim toplamları özetin başına, tarih filtreleri ilgili bölümlere ve seyrek kullanılan göstergeler ayrıntılara taşındı."],
 ["2026-12-05","Alt sayfalarda izinli ziyaretçi ölçümü başlatıldı","Ölçüm, ziyaretçinin izniyle Eğitim Arşivi, Yeşil Rehber, E-Merkez, Basın, COP31 ve galerilerde de başlatıldı. Geçmişte yalnızca ana sayfadan toplanan kayıtlar ayrı işaretleniyor; ölçülmemiş alt sayfa ziyaretleri geriye dönük eklenmedi."],
@@ -1259,6 +1262,7 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
+["2026-12-05","Improved search discoverability for the training archive and province galleries","All 43 training sessions are rendered in the initial response in three languages. Three language versions of 30 verified province galleries were added to the sitemap, and the SEO panel now compares published galleries against the sitemap. The English and German homepages now link to their respective press archives."],
 ["2026-12-05","5 December joint online training and programme poster","The joint online training for Bitlis (25), Elazığ (23), Karabük (28), Kars (37) and Tokat (34) was recorded as one session with 147 participants. The JPG programme poster was added to each province’s Programme link. Project totals reached 43 sessions, 67 provinces and 2,953 participants."],
 ["2026-12-05","Admin dashboard and mobile navigation simplified","The dashboard was grouped into five tabs: Overview, Training, Visitors, Media and Press, and Reports. Training totals were brought to the top of the overview, date filters kept in the relevant sections, and less-used metrics moved into detail views."],
 ["2026-12-05","Consent-based visitor measurement extended beyond the homepage","Visitor measurement was extended, subject to consent, to the Training Archive, Green Guide, E-Centre, Press, COP31 and galleries. Historical homepage-only records are marked separately; previously unmeasured page visits were not backfilled."],
@@ -1634,39 +1638,35 @@ app.get("/api/admin/seo-health", requireAdmin, (req, res) => {
     const catalogue = JSON.parse(read("assets/database/database.json").replace(/^\uFEFF/, ""));
     const resources = Array.isArray(catalogue) ? catalogue : (catalogue.items || []);
     const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].replace(/&amp;/g, "&"));
-    const cities = [...new Set(urls.filter(u => u.includes("/gallery.html?city=")).map(u => {
-      const encoded = (u.match(/[?&]city=([^&]+)/) || [])[1] || "";
-      try { return decodeURIComponent(encoded); } catch { return encoded; }
-    }))];
-    const slug = value => String(value).toLocaleLowerCase("tr-TR")
-      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u")
-      .replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c")
-      .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    // International galleries have different asset paths and are not training provinces.
-    const internationalFolders = { Viyana: "assets/international/vienna" };
-    const provinceCities = cities.filter(city => !Object.hasOwn(internationalFolders, city));
-    const missingGalleries = provinceCities.filter(city => !Array.isArray(manifest[slug(city)]));
-    const missingInternational = cities.filter(city => Object.hasOwn(internationalFolders, city) &&
-      !Array.isArray(manifest[internationalFolders[city]]));
+    const cities = [...sitemapGalleryCities(sitemap)];
+    const eligible = eligibleProvinceGalleries(publicDir, read("index.html"), manifest);
+    const urlSet = new Set(urls);
+    const missingGalleryUrls = eligible.filter(city => ["tr","en","de"].some(lang =>
+      !urlSet.has("https://enetcomproject.com"+galleryUrl(city,lang))));
+    const missingGalleries = cities.filter(city => {
+      const media=galleryMedia(city,manifest,publicDir);
+      return !media.poster&&!media.photos.length;
+    });
+    const localizedProvinceCount=eligible.length-missingGalleryUrls.length;
     const checks = {
       robotsReferencesSitemap: robots.includes("https://enetcomproject.com/sitemap.xml"),
       sitemapLanguageAlternates: sitemap.includes('hreflang="tr"') &&
         sitemap.includes('hreflang="en"') && sitemap.includes('hreflang="de"'),
       cop31StructuredData: cop31.includes('application/ld+json'),
       resourceIndexInSitemap: urls.filter(u => u.includes("/kaynaklar.html")).length === 3,
-      galleryFoldersInManifest: missingGalleries.length === 0 && missingInternational.length === 0
+      galleryFoldersInManifest: missingGalleries.length === 0,
+      publishedProvinceGalleriesInSitemap: missingGalleryUrls.length === 0
     };
     res.set("Cache-Control", "private, no-store").json({
       checkedAt: new Date().toISOString(),
       source: "deployed files",
       sitemapUrls: urls.length,
-      galleryCities: provinceCities.length,
-      internationalGalleryCities: cities.length - provinceCities.length,
+      galleryCities: localizedProvinceCount,
+      internationalGalleryCities: cities.includes("Viyana") ? 1 : 0,
       resourceCount: resources.length,
       resourceIndexPages: Math.ceil(resources.length / 60),
       languages: ["tr", "en", "de"],
-      missingGalleries: [...missingGalleries, ...missingInternational],
+      missingGalleries: [...new Set([...missingGalleries, ...missingGalleryUrls])],
       checks,
       searchConsole: "not_connected",
       coreWebVitals: "not_measured"
@@ -1694,45 +1694,10 @@ app.get("/api/admin/stats", requireAdmin, async (req, res) => {
   });
 });
 
-// Ortak eğitim veri servisi: ana sayfadaki gerçekleşen kayıtları tek kez okur.
-// Ortak oturumlarda aynı sharedId yalnızca bir eğitim ve bir katılımcı grubu sayılır.
+// Shared with the server-rendered education archive.
 app.get("/api/public/education-summary", (req, res) => {
   try {
-    const html = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
-    const t = html.match(/const trainingData=\[([\s\S]*?)\];/);
-    const a = html.match(/const additionalActivities=\[([\s\S]*?)\];/);
-    if (!t || !a) throw new Error("Eğitim kaynak blokları bulunamadı");
-    const trainings = [...t[1].matchAll(/\['([^']+)','([^']+)','(Yüz yüze|Çevrimiçi)','([^']*)',(\d+)\]/g)]
-      .map(m => ({date:m[1],city:m[2],mode:m[3],place:m[4],participants:Number(m[5]),status:"completed"}));
-    const shared = [...a[1].matchAll(/\['([^']+)','([^']+)','[^']+','(Yüz yüze|Çevrimiçi)',[^\n]*?,(\d+),'completed','([^']+)'\]/g)]
-      .map(m => ({date:m[1],city:m[2],mode:m[3],participants:Number(m[4]),sharedId:m[5],status:"completed"}));
-    if (!trainings.length) throw new Error("Eğitim verisi ayrıştırılamadı");
-    // Shared session totals and per-province attendance have distinct meanings.
-    const sharedSource = JSON.parse(fs.readFileSync(path.join(__dirname, "public", "shared-training-participation.json"), "utf8").replace(/^\uFEFF/, ""));
-    const sourceGroups = new Map(sharedSource.sessions.map(group => [group.id, group]));
-    const seen = new Set();
-    const uniqueShared = shared.filter(x => {
-      if (seen.has(x.sharedId)) return false;
-      seen.add(x.sharedId);
-      return true;
-    }).map(x => {
-      const group = sourceGroups.get(x.sharedId);
-      if (!group) throw new Error("Ortak eğitim kaynağı eksik: " + x.sharedId);
-      const sum = Object.values(group.provinces).reduce((n, v) => n + Number(v), 0);
-      if (sum !== group.total) throw new Error("Ortak eğitim il toplamı uyuşmuyor: " + x.sharedId);
-      return {...x, participants:group.total, provinceParticipants:group.provinces};
-    });
-    const sessions = [...trainings, ...uniqueShared];
-    const face = sessions.filter(x=>x.mode==="Yüz yüze"), online=sessions.filter(x=>x.mode==="Çevrimiçi");
-    const cities = [...new Set([...trainings,...shared].map(x=>x.city))];
-    const faceCities = [...new Set([...trainings,...shared].filter(x=>x.mode==="Yüz yüze").map(x=>x.city))];
-    const onlineCities = [...new Set([...trainings,...shared].filter(x=>x.mode==="Çevrimiçi").map(x=>x.city))];
-    const sum = arr=>arr.reduce((n,x)=>n+x.participants,0);
-    res.set("Cache-Control","no-store").json({updatedAt:new Date().toISOString(),
-      total:{sessions:sessions.length,provinces:cities.length,participants:sum(sessions)},
-      face:{sessions:face.length,provinces:faceCities.length,participants:sum(face)},
-      online:{sessions:online.length,provinces:onlineCities.length,participants:sum(online)},
-      trainings,shared,uniqueShared});
+    res.set("Cache-Control","no-store").json(readEducationSummary(__dirname));
   } catch(e) {console.error("Education summary:",e.message);res.status(500).json({error:"Eğitim verileri okunamadı"});}
 });
 
