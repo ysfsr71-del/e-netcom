@@ -946,5 +946,23 @@
       "name": "afis.jpg",
       "type": "file"
     }
+  ],
+  "erzurum": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
+  ],
+  "van": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
+  ],
+  "trabzon": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
   ]
 }
