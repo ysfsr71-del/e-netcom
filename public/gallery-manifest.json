@@ -1024,5 +1024,35 @@
       "name": "afis.jpg",
       "type": "file"
     }
+  ],
+  "bitlis": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
+  ],
+  "elazig": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
+  ],
+  "karabuk": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
+  ],
+  "kars": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
+  ],
+  "tokat": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
   ]
 }

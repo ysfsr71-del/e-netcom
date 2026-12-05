@@ -1146,6 +1146,7 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
+["2026-12-05","5 Aralık ortak çevrimiçi eğitim ve program afişi","Bitlis (25), Elazığ (23), Karabük (28), Kars (37) ve Tokat (34) için ortak çevrimiçi eğitim, tek oturum ve 147 katılımcı olarak kaydedildi. JPG program afişi beş ilin Program Akışı bağlantılarına eklendi. Bu kayıtla proje toplamı 43 eğitim, 67 il ve 2.953 katılımcıya ulaştı."],
 ["2026-12-05","Yönetim paneli ve mobil gezinme sadeleştirildi","Yönetim paneli Özet, Eğitimler, Ziyaretçiler, Medya ve Basın ile Raporlar olmak üzere beş sekmeye ayrıldı. Eğitim toplamları özetin başına, tarih filtreleri ilgili bölümlere ve seyrek kullanılan göstergeler ayrıntılara taşındı."],
 ["2026-12-05","Alt sayfalarda izinli ziyaretçi ölçümü başlatıldı","Ölçüm, ziyaretçinin izniyle Eğitim Arşivi, Yeşil Rehber, E-Merkez, Basın, COP31 ve galerilerde de başlatıldı. Geçmişte yalnızca ana sayfadan toplanan kayıtlar ayrı işaretleniyor; ölçülmemiş alt sayfa ziyaretleri geriye dönük eklenmedi."],
 ["2026-12-05","Ziyaretçi dönemleri ve mobil grafik düzeltildi","Rapor dönemleri Türkiye saatine göre hesaplanıyor; geçmiş tarih seçiminde anlık aktif ziyaretçi göstergesi gizleniyor. Mobil grafik günlük, haftalık veya aylık özetler sunuyor; günlük CSV çıktısı korundu."],
@@ -1258,6 +1259,7 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
+["2026-12-05","5 December joint online training and programme poster","The joint online training for Bitlis (25), Elazığ (23), Karabük (28), Kars (37) and Tokat (34) was recorded as one session with 147 participants. The JPG programme poster was added to each province’s Programme link. Project totals reached 43 sessions, 67 provinces and 2,953 participants."],
 ["2026-12-05","Admin dashboard and mobile navigation simplified","The dashboard was grouped into five tabs: Overview, Training, Visitors, Media and Press, and Reports. Training totals were brought to the top of the overview, date filters kept in the relevant sections, and less-used metrics moved into detail views."],
 ["2026-12-05","Consent-based visitor measurement extended beyond the homepage","Visitor measurement was extended, subject to consent, to the Training Archive, Green Guide, E-Centre, Press, COP31 and galleries. Historical homepage-only records are marked separately; previously unmeasured page visits were not backfilled."],
 ["2026-12-05","Visitor reporting periods and mobile chart corrected","Reporting periods follow Türkiye time, and the live visitor indicator is hidden for historical selections. The mobile chart provides daily, weekly or monthly summaries while the daily CSV remains available."],
