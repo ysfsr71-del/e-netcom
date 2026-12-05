@@ -87,18 +87,94 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
 </style>
 <style id="mobile-admin-date-layout">
 @media (max-width:600px){
-  .top .toolbar{width:100%;min-width:0}
-  .top .date-filter{
+  .dashboard-period .toolbar{width:100%;min-width:0}
+  .dashboard-period .date-filter{
     display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));
     grid-template-areas:"start-label end-label" "start end" "apply apply";
     align-items:end;gap:5px 8px
   }
-  .top .date-filter label[for="fromDate"]{grid-area:start-label}
-  .top .date-filter label[for="toDate"]{grid-area:end-label}
-  .top #fromDate{grid-area:start}
-  .top #toDate{grid-area:end}
-  .top .date-filter input{width:100%;min-width:0;min-height:44px;font-size:14px}
-  .top #applyDates{grid-area:apply;min-height:44px;margin-top:3px}
+  .dashboard-period .date-filter label[for="fromDate"]{grid-area:start-label}
+  .dashboard-period .date-filter label[for="toDate"]{grid-area:end-label}
+  .dashboard-period #fromDate{grid-area:start}
+  .dashboard-period #toDate{grid-area:end}
+  .dashboard-period .date-filter input{width:100%;min-width:0;min-height:44px;font-size:14px}
+  .dashboard-period #applyDates{grid-area:apply;min-height:44px;margin-top:3px}
+}
+</style>
+<style id="dashboard-section-layout">
+.dashboard-top.top{position:static;margin:0 0 18px;padding:0 0 16px;background:none;backdrop-filter:none}
+.dashboard-title{min-width:0}
+.dashboard-title h1{margin:5px 0 0;font-size:clamp(1.7rem,4vw,2.45rem);letter-spacing:-.035em}
+.dashboard-title .sub{margin:6px 0 0;line-height:1.5}
+.dashboard-title .live-pill{margin-left:5px}
+.dashboard-header-actions{flex-shrink:0}
+.dashboard-navigation{position:sticky;top:0;z-index:15;padding:8px 0;margin:-8px 0 12px;background:#0b1b16}
+.dashboard-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:5px;border:1px solid #315147;border-radius:15px;background:#11251e}
+.dashboard-tabs .panel-tab{background:transparent;color:#bbd2c7;white-space:normal;min-width:0;min-height:44px;padding:8px 7px;font-size:14px;line-height:1.25}
+.dashboard-tabs .panel-tab:hover{background:#203d31;color:#fff}
+.dashboard-tabs .panel-tab[aria-selected="true"]{background:#baf1d5;color:#0c3122;box-shadow:0 2px 8px #0002}
+.dashboard-tabs .panel-tab:focus-visible,.dashboard-period summary:focus-visible,.overview-shortcuts button:focus-visible{outline:2px solid #bcffde;outline-offset:2px}
+.dashboard-period{margin:0 0 22px;border:1px solid #315147;background:#11251e;border-radius:14px}
+.dashboard-period summary{display:flex;align-items:center;gap:9px;padding:12px 15px;cursor:pointer;list-style:none;min-height:46px}
+.dashboard-period summary::-webkit-details-marker{display:none}
+.dashboard-period summary::before{content:'›';font-size:18px;line-height:1;color:#92d0b1}
+.dashboard-period[open] summary::before{transform:rotate(90deg)}
+.dashboard-period summary strong{margin-left:auto;color:#a1e8c2;text-align:right;overflow-wrap:anywhere;font-size:.85rem}
+.dashboard-period-controls{padding:0 15px 14px}
+.dashboard-period-controls p{margin:0 0 11px}
+.dashboard-period-controls .range{display:flex;flex-wrap:wrap;gap:5px}
+.dashboard-period-controls .ghost{min-height:42px}
+.dashboard-panel[hidden],.dashboard-period[hidden]{display:none!important}
+.dashboard-panel{min-width:0;scroll-margin-top:106px}
+.section-intro{margin:0 0 15px}
+.section-intro h2{margin:0 0 4px;font-size:clamp(1.3rem,3vw,1.85rem);letter-spacing:-.02em}
+.section-intro p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.5}
+.overview-block{margin:0 0 18px}
+.overview-block h3,.dashboard-inline-action h3{margin:0 0 10px;font-size:1.02rem}
+.overview-block h3 span{margin-left:7px;font-size:.72rem;color:var(--muted);font-weight:600}
+.overview-education h3,.dashboard-inline-action h3{margin-bottom:3px}
+.overview-education p,.dashboard-inline-action p{margin:0}
+.overview-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:13px}
+.overview-numbers>div{background:#10271f;border:1px solid #25473a;border-radius:12px;padding:10px;min-width:0}
+.overview-numbers span,.overview-numbers strong{display:block;overflow-wrap:anywhere}
+.overview-numbers span{color:var(--muted);font-size:.74rem}
+.overview-numbers strong{font-size:clamp(1.15rem,4vw,1.65rem);margin-top:4px}
+.overview-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.overview-shortcuts button{display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;gap:3px 10px;align-items:center;border:1px solid #315147;background:#142b22;color:var(--text);padding:11px 13px;min-height:50px}
+.overview-shortcuts button span{grid-column:1;color:var(--muted);font-size:.75rem;font-weight:500}
+.overview-shortcuts button i{grid-column:2;grid-row:1 / 3;color:#a1e8c2;font-style:normal}
+.overview-shortcuts button:hover{background:#1b3a2d}
+.dashboard-inline-action{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-top:14px}
+.dashboard-inline-action a{display:inline-block;border-radius:12px;padding:9px 12px;text-decoration:none}
+.press-filters{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.press-filters>div{min-width:0}
+.press-filters label{display:block;color:var(--muted);font-size:.8rem;margin-bottom:4px}
+.press-filters input,.press-filters select{width:100%;min-width:0;min-height:42px;background:#10251e;border:1px solid #315147;color:var(--text);padding:7px 9px;border-radius:9px;font:inherit}
+.press-export{margin:0 0 10px}
+#panel-raporlar .report-hub{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:650px){
+  .press-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .press-category{grid-column:1/-1}
+  #panel-raporlar .report-hub{grid-template-columns:minmax(0,1fr)}
+}
+#panel-ziyaretciler .traffic-layout{grid-template-columns:minmax(0,1fr)}
+#panel-ziyaretciler .two,#panel-ziyaretciler .three,#panel-ziyaretciler .content-performance,#panel-ziyaretciler .map-card{margin-top:14px}
+#panel-ziyaretciler .standalone-sources,.dashboard-youtube{margin-top:14px}
+@media(max-width:650px){
+  .dashboard-top.top{margin-bottom:13px;gap:10px}
+  .dashboard-title .sub{font-size:.8rem}
+  .dashboard-title .live-pill{margin:4px 0 0 4px}
+  .dashboard-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+  .dashboard-tabs .panel-tab{grid-column:span 2;font-size:.77rem;padding:6px 3px;min-height:40px}
+  .dashboard-tabs .panel-tab:nth-child(n+4){grid-column:span 3}
+  .dashboard-navigation{padding:5px 0;margin-top:-5px}
+  .dashboard-period{margin-bottom:16px}
+  .dashboard-period summary{padding:9px 11px;gap:6px;font-size:.88rem}
+  .dashboard-period summary strong{font-size:.76rem}
+  #panel-ozet #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #panel-ozet #cards .card{padding:11px;min-width:0;overflow-wrap:anywhere}
+  #panel-ozet #cards .num{font-size:clamp(1.08rem,5vw,1.5rem)}
+  #panel-ozet .overview-shortcuts{grid-template-columns:minmax(0,1fr);gap:6px}
 }
 </style>
 </head>
@@ -114,13 +190,34 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
 </div>
 
 <main id="app" class="wrap hidden">
-  <header class="top">
-    <div>
-      <div class="dashboard-kicker">YÖNETİM MERKEZİ · CANLI ANALİTİK</div><div class="brand">e-NetCoM <span>Yönetim Paneli</span></div>
-      <div class="sub">Ziyaretçi, içerik ve dijital medya göstergeleri · <span class="live-pill">Anonim ölçüm aktif</span></div>
+  <header class="top dashboard-top">
+    <div class="dashboard-title">
+      <div class="dashboard-kicker">E-NETCOM · PROJE YÖNETİMİ</div>
+      <h1 class="brand">Yönetim <span>paneli</span></h1>
+      <p class="sub">Proje göstergeleri ve site analitiği <span class="live-pill">Anonim ölçüm aktif</span></p>
     </div>
-    <div class="toolbar">
-      <div class="range">
+    <div class="toolbar dashboard-header-actions">
+      <button type="button" class="ghost" id="refresh">↻ Yenile</button>
+      <button type="button" class="ghost" id="logout">Çıkış</button>
+    </div>
+  </header>
+
+  <nav class="dashboard-navigation" aria-label="Yönetim paneli bölümleri">
+    <div class="dashboard-tabs" role="tablist" aria-label="Panel bölümleri">
+    <button type="button" class="panel-tab" role="tab" id="tab-ozet" aria-controls="panel-ozet" aria-selected="true" tabindex="0" data-dashboard-tab="ozet">Özet</button>
+    <button type="button" class="panel-tab" role="tab" id="tab-egitimler" aria-controls="panel-egitimler" aria-selected="false" tabindex="-1" data-dashboard-tab="egitimler">Eğitimler</button>
+    <button type="button" class="panel-tab" role="tab" id="tab-ziyaretciler" aria-controls="panel-ziyaretciler" aria-selected="false" tabindex="-1" data-dashboard-tab="ziyaretciler">Ziyaretçiler</button>
+    <button type="button" class="panel-tab" role="tab" id="tab-medya" aria-controls="panel-medya" aria-selected="false" tabindex="-1" data-dashboard-tab="medya">Medya ve Basın</button>
+    <button type="button" class="panel-tab" role="tab" id="tab-raporlar" aria-controls="panel-raporlar" aria-selected="false" tabindex="-1" data-dashboard-tab="raporlar">Raporlar</button>
+    </div>
+  </nav>
+
+  <details class="dashboard-period" id="dashboardPeriod">
+    <summary><span>Analitik dönemi</span><strong id="dashboardPeriodLabel">Son 30 gün</strong></summary>
+    <div class="dashboard-period-controls">
+      <p class="small">Site trafiğini ve analitik raporlarını etkiler. Eğitim ve basın toplamları değişmez.</p>
+      <div class="toolbar">
+<div class="range">
         <button class="ghost" data-range="24h">24 saat</button>
         <button class="ghost" data-range="7d">7 gün</button>
         <button class="ghost active" data-range="30d">30 gün</button>
@@ -133,27 +230,40 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
         <label for="toDate">Bitiş</label><input id="toDate" type="date">
         <button class="ghost" id="applyDates">Uygula</button>
       </div>
-      <button class="ghost" id="refresh">↻ Yenile</button>
-      <button class="ghost" id="logout">Çıkış</button>
+      </div>
     </div>
-  </header>
+  </details>
 
-<section class="card" id="pressArchiveDashboard" style="margin-top:14px">
- <div class="section-title"><span class="ico">📰</span><h2>Basın ve bağımsız görünürlük arşivi</h2></div>
- <p class="small">Kaynak: e-NetCoM ekran görüntülü bağımsız görünürlük raporu (Aralık 2024–12 Kasım 2026) ve sonradan eklenen haberler. Kayıt sayısı, özgün haber sayısı veya doğrulanmış canlı bağlantı sayısı değildir.</p>
- <div id="pressReportSummary" class="education-stats" style="margin:16px 0"></div>
-<div class="toolbar" style="margin:10px 0 16px"><strong>Basın sayfasında görüntüle:</strong><a class="ghost" href="/basinda.html#press-archive" target="_blank" rel="noopener" style="text-decoration:none">Tüm kayıtlar ↗</a><a class="ghost" href="/basinda.html#ulusal" target="_blank" rel="noopener" style="text-decoration:none">Ulusal basın ↗</a><a class="ghost" href="/basinda.html#yerel" target="_blank" rel="noopener" style="text-decoration:none">Yerel basın ↗</a><a class="ghost" href="/basinda.html#tvTitle" target="_blank" rel="noopener" style="text-decoration:none">Kamu spotları ↗</a></div>
- <div class="toolbar" style="margin:12px 0">
- <label for="pressReportCategory">Kategori</label><select id="pressReportCategory"><option value="all">Tüm kayıtlar</option><option value="ulusal">Ulusal basın</option><option value="yerel">Yerel basın</option><option value="akademik">Akademik</option><option value="kurumsal">Kurumsal</option></select>
- <label for="pressReportStart">Başlangıç</label><input type="date" id="pressReportStart">
- <label for="pressReportEnd">Bitiş</label><input type="date" id="pressReportEnd">
- <button type="button" class="ghost" id="pressExportCsv">CSV indir (Excel)</button>
- <button type="button" class="ghost" id="pressExportJson">JSON indir (arşiv)</button>
- <button type="button" class="ghost" id="pressPrint">Yazdır / PDF kaydet</button>
- <a class="ghost" href="/basinda.html" target="_blank" rel="noopener" style="text-decoration:none;padding:11px 16px;border-radius:12px">Basın sayfası ↗</a>
- </div>
- <div class="small" id="pressReportNote">Yayınların canlılığı tek tek doğrulanmadı; rapor kaynaklı envanter.</div>
-</section>
+  <div class="dashboard-panel" id="panel-ozet" role="tabpanel" aria-labelledby="tab-ozet" tabindex="0">
+<div class="section-intro"><h2>Genel bakış</h2><p>Site trafiğini ve projenin eğitim durumunu tek bakışta görün.</p></div>
+  <section class="card overview-block overview-education" aria-labelledby="overviewEducationTitle">
+    <div class="overview-title"><div><h3 id="overviewEducationTitle">Eğitimlerin toplamı</h3><p class="small">Proje başlangıcından bugüne · trafik dönemi bu sayıları değiştirmez.</p></div></div>
+    <div class="overview-numbers">
+      <div><span>Katılımcı</span><strong id="overviewPeople">—</strong></div>
+      <div><span>Eğitim</span><strong id="overviewSessions">—</strong></div>
+      <div><span>Ulaşılan il</span><strong id="overviewProvinces">—</strong></div>
+    </div>
+  </section>
+  <section class="overview-block" aria-label="Site trafiği">
+    <h3>Site trafiği <span id="overviewPeriod">Son 30 gün</span></h3>
+    <section class="grid" id="cards">
+    <div class="card"><div class="kpi-icon" aria-hidden="true">→</div><div class="label">Toplam ziyaret (oturum)</div><div class="num" id="visits">—</div><div class="small">Seçili dönem</div></div>
+    <div class="card"><div class="kpi-icon">◉</div><div class="label">Tekil ziyaretçi</div><div class="num" id="unique">—</div><div class="small">Anonim ziyaretçi kimliği</div></div>
+    <div class="card"><div class="kpi-icon">●</div><div class="label">Şu anda aktif ziyaretçi</div><div class="num" id="active">—</div><div class="small">Canlı durum</div></div>
+    <div class="card"><div class="kpi-icon">◷</div><div class="label">Ort. oturum</div><div class="num" id="duration">—</div><div class="small">Kapanış verilerine göre</div></div>
+  </section>
+  </section>
+  <div class="overview-block" aria-label="Kısayollar">
+    <h3>Kısayollar</h3>
+    <div class="overview-shortcuts">
+      <button type="button" data-open-dashboard="egitimler"><strong>Eğitim istatistikleri</strong><span>İller ve katılım dağılımı</span><i aria-hidden="true">→</i></button>
+      <button type="button" data-open-dashboard="medya"><strong>Basın ve yayınlar</strong><span>Haber arşivi, TV ve YouTube</span><i aria-hidden="true">→</i></button>
+      <button type="button" data-open-dashboard="raporlar"><strong>Rapor indir</strong><span>Word, PDF, Excel ve teknik kontrol</span><i aria-hidden="true">→</i></button>
+    </div>
+  </div>
+  </div>
+  <div class="dashboard-panel" id="panel-egitimler" role="tabpanel" aria-labelledby="tab-egitimler" tabindex="0" hidden>
+<div class="section-intro"><h2>Eğitimler</h2><p>Gerçekleşen oturumları ve illere göre katılımı inceleyin.</p></div>
 <section class="card" id="educationDashboard" style="margin-top:14px">
   <div class="education-head"><div><div class="section-title"><span class="ico">🎓</span><h2>Eğitimler</h2></div><div class="small">Gerçekleşen eğitimler · Katılımcı ve yöntem dağılımı</div></div><a class="ghost" href="/egitimler.html" target="_blank" rel="noopener" style="text-decoration:none">Eğitim arşivini aç ↗</a></div>
   <div class="education-stats">
@@ -161,20 +271,24 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
     <div class="education-stat"><div class="label">Yüz yüze katılımcı</div><div class="num" id="eduFacePeople">—</div><div class="small" id="eduFaceSessions">— eğitim</div></div>
     <div class="education-stat"><div class="label">Çevrimiçi katılımcı</div><div class="num" id="eduOnlinePeople">—</div><div class="small" id="eduOnlineSessions">— eğitim</div></div>
     <div class="education-stat"><div class="label">Gerçekleşen eğitim</div><div class="num" id="eduSessions">—</div><div class="small">Ortak eğitimler tek sayılır</div></div>
-    <div class="education-stat"><div class="label">Ulaşılan il</div><div class="num" id="eduProvinces">—</div><div class="small">Ortak eğitimin iki ili ayrı sayılır</div></div>
+    <div class="education-stat"><div class="label">Ulaşılan il</div><div class="num" id="eduProvinces">—</div><div class="small">Ortak eğitimde iller ayrı sayılır</div></div>
     <div class="education-stat"><div class="label">Eğitim türü dağılımı</div><div class="num" id="eduSplit">—</div><div class="small">Yüz yüze / Çevrimiçi</div></div>
   </div>
   <div class="small education-note" id="eduSourceNote">Veriler eğitim kayıtlarından hesaplanıyor. Buradaki katılımcı sayıları web sitesi ziyaretçi istatistiklerinden bağımsızdır.</div>
 </section>
-  <section class="grid" id="cards">
-    <div class="card"><div class="kpi-icon">↗</div><div class="label">Toplam ziyaret (oturum)</div><div class="num" id="visits">—</div><div class="small">Seçili dönem</div></div>
-    <div class="card"><div class="kpi-icon">◉</div><div class="label">Tekil ziyaretçi</div><div class="num" id="unique">—</div><div class="small">Anonim ziyaretçi kimliği</div></div>
-    <div class="card"><div class="kpi-icon">●</div><div class="label">Şu anda aktif ziyaretçi</div><div class="num" id="active">—</div><div class="small">Canlı durum</div></div>
-    <div class="card"><div class="kpi-icon">◷</div><div class="label">Ort. oturum</div><div class="num" id="duration">—</div><div class="small">Kapanış verilerine göre</div></div>
-  </section>
-
-  <section class="card" id="expandedAnalytics" style="margin-top:14px">
-<h2>📈 Ayrıntılı ziyaretçi ve proje etki analizi</h2>
+<div class="card dashboard-inline-action"><div><h3>İl il katılım dökümü</h3><p class="small">Tarih, eğitim türü, il katılımı ve ortak oturum toplamı.</p></div><a class="ghost" href="/egitim-raporu.html" target="_blank" rel="noopener">Eğitim raporunu aç ↗</a></div>
+  </div>
+  <div class="dashboard-panel" id="panel-ziyaretciler" role="tabpanel" aria-labelledby="tab-ziyaretciler" tabindex="0" hidden>
+<div class="section-intro"><h2>Ziyaretçi analizi</h2><p>Trafiğin günlere, kaynaklara, cihazlara ve bölümlere dağılımı.</p></div>
+<section class="traffic-layout">
+    <div class="card traffic-card"><div class="traffic-meta"><div><div class="section-title"><span class="ico">⌁</span><h2>Günlük ziyaret trafiği</h2></div><div class="small" id="trafficRangeLabel">Seçili dönemde kaydedilen günlük ziyaretler</div></div><div class="traffic-big">Bir güne dokunarak ayrıntıya bakın</div></div>
+<div class="traffic-tools"><div class="traffic-toggle" role="group" aria-label="Grafik dönemi"><button type="button" data-traffic-range="7d">7 gün</button><button type="button" data-traffic-range="30d" class="selected">30 gün</button><button type="button" data-traffic-range="90d">90 gün</button></div><div class="traffic-toggle" role="group" aria-label="Grafik türü"><button type="button" data-traffic-type="bar" class="selected">Sütun</button><button type="button" data-traffic-type="line">Çizgi</button></div><button class="traffic-action" type="button" id="trafficCsv">CSV ↓</button><button class="traffic-action" type="button" id="trafficPng">PNG ↓</button></div>
+<div class="traffic-summary"><div><span>Toplam oturum</span><b id="trafficTotal">—</b></div><div><span>Günlük ortalama</span><b id="trafficAverage">—</b></div><div><span>En yoğun gün</span><b id="trafficPeak">—</b></div></div>
+<div class="traffic-selected" id="trafficSelected" aria-live="polite"><span>Gün seçin</span><strong>Grafik üzerinde bir güne gelin veya dokunun</strong></div>
+<div class="traffic-plot"><div class="chart" id="chart" role="group" aria-label="Günlük oturum grafiği"></div></div><div class="traffic-legend"><span><i></i> Oturum</span><span><i class="traffic-event-key"></i> Proje etkinliği</span><span>Kampanya tarihleri doğrulandığında işaretlenir.</span></div></div>
+</section>
+<section class="card" id="expandedAnalytics" style="margin-top:14px">
+<h2>Ayrıntılı trafik göstergeleri</h2>
 <div class="small" id="dataCoverage">Veri kapsamı yükleniyor…</div>
 <div class="card" style="margin-top:12px" id="comparisonCard">
 <h3>📊 Önceki eşit dönemle karşılaştırma</h3>
@@ -198,6 +312,50 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
 <div class="card"><h3>Tek sayfa oturum payı</h3><div class="num" id="extraSinglePage">—</div><div class="small">Sayfa görüntülemesi olan oturumlar içinde; hemen çıkma oranı değildir</div></div>
 </div>
 </section>
+<section class="three">
+    <div class="card"><h2>En çok görüntülenen bölümler</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">Bölüm etkileşimleri ayrı sayılır.</div><div class="list" id="sections"></div></div>
+    <div class="card"><h2>Diller</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">Oturum başlangıçlarına göre.</div><div class="list" id="languages"></div></div>
+    <div class="card"><h2>Cihazlar</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">Oturum başlangıçlarına göre.</div><div class="list" id="devices"></div></div>
+  </section>
+<div class="card standalone-sources"><h2>Başlıca yönlendiren siteler</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">Oturum başlangıçlarına göre.</div><div class="list" id="referrers"></div></div>
+<section class="card map-card" style="margin-top:14px"><div class="section-title"><span class="ico">⌖</span><h2>Türkiye · İl bazlı ilgi</h2></div><div class="small" style="margin-top:-8px;margin-bottom:14px">81 il haritasında açılan il detayları. Renk yoğunluğu etkileşim miktarını gösterir. Haritadan veya listeden bir il seçebilirsiniz.</div><div class="map-layout"><div><div class="admin-map" id="adminMap">Harita yükleniyor…</div><div class="map-tip" id="adminMapTip"><span class="desktop-map-tip">Bir ilin üzerine gelerek etkileşim sayısını görüntüleyin.</span><span class="mobile-map-tip">Haritada bir ile dokunarak etkileşim sayısını görüntüleyin.</span></div></div><div><input class="province-search" id="provinceSearch" type="search" placeholder="İl ara…" autocomplete="off"/><div class="list province-card" id="provinceViews"></div></div></div></section>
+<section class="content-performance"><div class="card"><h2>En çok açılan videolar</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">Video ve oynatma kontrolleri.</div><div class="list" id="videoOpens"></div></div><div class="card"><h2>İndirilen içerikler</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">PDF, program ve indirilebilir içerik etkileşimleri.</div><div class="list" id="downloads"></div></div><div class="card ecenter-card"><div class="kpi-icon">⌕</div><h2>e-Merkez kullanımı</h2><div class="num" id="eCenterInteractions">—</div><div class="small">e-Merkez alanındaki toplam etkileşim</div></div></section>
+<div class="note">Bu panel anonim site etkileşimleri üzerinden çalışır. IP adresi kaydedilmez. Tekil ziyaretçi ölçümü tarayıcıdaki anonim ziyaretçi kimliğine dayanır ve yaklaşık bir metriktir.</div>
+  </div>
+  <div class="dashboard-panel" id="panel-medya" role="tabpanel" aria-labelledby="tab-medya" tabindex="0" hidden>
+<div class="section-intro"><h2>Medya ve basın</h2><p>Basın kayıtlarını, kamu spotu yayınlarını ve YouTube erişimini ayrı ayrı görün.</p></div>
+<section class="card" id="pressArchiveDashboard" style="margin-top:14px">
+ <div class="section-title"><span class="ico">📰</span><h2>Basın ve bağımsız görünürlük arşivi</h2></div>
+ <p class="small">Kaynak: e-NetCoM ekran görüntülü bağımsız görünürlük raporu (Aralık 2024–12 Kasım 2026) ve sonradan eklenen haberler. Kayıt sayısı, özgün haber sayısı veya doğrulanmış canlı bağlantı sayısı değildir.</p>
+ <div id="pressReportSummary" class="education-stats" style="margin:16px 0"></div>
+<div class="toolbar" style="margin:10px 0 16px"><strong>Basın sayfasında görüntüle:</strong><a class="ghost" href="/basinda.html#press-archive" target="_blank" rel="noopener" style="text-decoration:none">Tüm kayıtlar ↗</a><a class="ghost" href="/basinda.html#ulusal" target="_blank" rel="noopener" style="text-decoration:none">Ulusal basın ↗</a><a class="ghost" href="/basinda.html#yerel" target="_blank" rel="noopener" style="text-decoration:none">Yerel basın ↗</a><a class="ghost" href="/basinda.html#tvTitle" target="_blank" rel="noopener" style="text-decoration:none">Kamu spotları ↗</a></div>
+ <div class="press-filters" aria-label="Basın arşivi filtreleri">
+ <div class="press-category"><label for="pressReportCategory">Kategori</label><select id="pressReportCategory"><option value="all">Tüm kayıtlar</option><option value="ulusal">Ulusal basın</option><option value="yerel">Yerel basın</option><option value="akademik">Akademik</option><option value="kurumsal">Kurumsal</option></select></div>
+ <div><label for="pressReportStart">Başlangıç</label><input type="date" id="pressReportStart"></div>
+ <div><label for="pressReportEnd">Bitiş</label><input type="date" id="pressReportEnd"></div>
+ </div>
+ <div class="toolbar press-export" aria-label="Basın arşivini dışa aktar">
+ <button type="button" class="ghost" id="pressExportCsv">CSV indir (Excel)</button>
+ <button type="button" class="ghost" id="pressExportJson">JSON indir (arşiv)</button>
+ <button type="button" class="ghost" id="pressPrint">Yazdır / PDF kaydet</button>
+ <a class="ghost" href="/basinda.html" target="_blank" rel="noopener" style="text-decoration:none;padding:11px 16px;border-radius:12px">Basın sayfası ↗</a>
+ </div>
+ <div class="small" id="pressReportNote">Yayınların canlılığı tek tek doğrulanmadı; rapor kaynaklı envanter.</div>
+</section>
+<section class="card" style="margin-top:14px">
+    <div class="section-title"><span class="ico">▣</span><h2>TV Yaygınlaştırma · Kamu Spotları</h2></div>
+    <div class="small" style="margin-top:-8px;margin-bottom:14px">Ana sitedeki güncel TV yaygınlaştırma verileri</div>
+    <div class="grid">
+      <div class="card"><div class="label">e-NetCoM kamu spotu</div><div class="num">2</div></div>
+      <div class="card"><div class="label">Yayın tespit edilen kanal</div><div class="num">7</div></div>
+      <div class="card"><div class="label">Toplam TV yayını</div><div class="num">130</div></div>
+      <div class="card"><div class="label">Kanallar</div><div class="small" style="line-height:1.7;color:#dce7f2">Show Türk · Bloomberg HT · Kanal 3 · Cartoon Network · K Kardelen TV · MK TV · Yeni Kocaeli TV</div></div>
+    </div>
+  </section>
+<section class="dashboard-youtube"><div class="card"><h2>YouTube</h2><div class="list" id="youtube"><div class="row"><span>Yükleniyor…</span></div></div></div></section>
+  </div>
+  <div class="dashboard-panel" id="panel-raporlar" role="tabpanel" aria-labelledby="tab-raporlar" tabindex="0" hidden>
+<div class="section-intro"><h2>Raporlar ve teknik kontrol</h2><p>Eğitim ve analitik raporlarını indirin veya sitenin teknik durumunu inceleyin.</p></div>
 <section class="card report-box" style="margin-top:14px">
     <div>
       <h2 style="margin-bottom:6px">📊 Raporlama</h2>
@@ -210,43 +368,7 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
 <div class="report-type"><h3>📦 Ham Veri</h3><p>Detaylı analitik tabloları.</p><div class="report-actions"><button class="ghost" id="exportExcel">EXCEL</button></div></div>
 </div>
   </section>
-
-  <section class="traffic-layout">
-    <div class="card traffic-card"><div class="traffic-meta"><div><div class="section-title"><span class="ico">⌁</span><h2>Günlük ziyaret trafiği</h2></div><div class="small" id="trafficRangeLabel">Seçili dönemdeki günlük oturum hareketi</div></div><div class="traffic-big">Fareyle üzerine gelin · mobilde dokunun</div></div>
-<div class="traffic-tools"><div class="traffic-toggle" role="group" aria-label="Grafik dönemi"><button type="button" data-traffic-range="7d">7 gün</button><button type="button" data-traffic-range="30d" class="selected">30 gün</button><button type="button" data-traffic-range="90d">90 gün</button></div><div class="traffic-toggle" role="group" aria-label="Grafik türü"><button type="button" data-traffic-type="bar" class="selected">Sütun</button><button type="button" data-traffic-type="line">Çizgi</button></div><button class="traffic-action" type="button" id="trafficCsv">CSV ↓</button><button class="traffic-action" type="button" id="trafficPng">PNG ↓</button></div>
-<div class="traffic-summary"><div><span>Toplam oturum</span><b id="trafficTotal">—</b></div><div><span>Günlük ortalama</span><b id="trafficAverage">—</b></div><div><span>En yoğun gün</span><b id="trafficPeak">—</b></div></div>
-<div class="traffic-selected" id="trafficSelected" aria-live="polite"><span>Gün seçin</span><strong>Grafik üzerinde bir güne gelin veya dokunun</strong></div>
-<div class="traffic-plot"><div class="chart" id="chart" role="group" aria-label="Günlük oturum grafiği"></div></div><div class="traffic-legend"><span><i></i> Oturum</span><span><i class="traffic-event-key"></i> Proje etkinliği</span><span>Kampanya tarihleri doğrulandığında işaretlenir.</span></div></div>
-    <div class="card"><div class="section-title"><span class="ico">◎</span><h2>Hızlı görünüm</h2></div><div class="snapshot"><div class="snapshot-item"><span>Oturum</span><b id="snapVisits">—</b></div><div class="snapshot-item"><span>Tekil ziyaretçi</span><b id="snapUnique">—</b></div><div class="snapshot-item"><span>Aktif</span><b id="snapActive">—</b></div><div class="snapshot-item"><span>Ort. süre</span><b id="snapDuration">—</b></div></div></div>
-  </section>
-
-  <section class="three">
-    <div class="card"><h2>En çok görüntülenen bölümler</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">Bölüm etkileşimleri ayrı sayılır.</div><div class="list" id="sections"></div></div>
-    <div class="card"><h2>Diller</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">Oturum başlangıçlarına göre.</div><div class="list" id="languages"></div></div>
-    <div class="card"><h2>Cihazlar</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">Oturum başlangıçlarına göre.</div><div class="list" id="devices"></div></div>
-  </section>
-
-  <section class="two">
-    <div class="card"><h2>Giriş kaynakları</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">Oturum başlangıçlarına göre.</div><div class="list" id="referrers"></div></div>
-    <div class="card"><h2>YouTube</h2><div class="list" id="youtube"><div class="row"><span>Yükleniyor…</span></div></div></div>
-  </section>
-
-  <section class="card" style="margin-top:14px">
-    <div class="section-title"><span class="ico">▣</span><h2>TV Yaygınlaştırma · Kamu Spotları</h2></div>
-    <div class="small" style="margin-top:-8px;margin-bottom:14px">Ana sitedeki güncel TV yaygınlaştırma verileri</div>
-    <div class="grid">
-      <div class="card"><div class="label">e-NetCoM kamu spotu</div><div class="num">2</div></div>
-      <div class="card"><div class="label">Yayın tespit edilen kanal</div><div class="num">7</div></div>
-      <div class="card"><div class="label">Toplam TV yayını</div><div class="num">130</div></div>
-      <div class="card"><div class="label">Kanallar</div><div class="small" style="line-height:1.7;color:#dce7f2">Show Türk · Bloomberg HT · Kanal 3 · Cartoon Network · K Kardelen TV · MK TV · Yeni Kocaeli TV</div></div>
-    </div>
-  </section>
-
-  <section class="card map-card" style="margin-top:14px"><div class="section-title"><span class="ico">⌖</span><h2>Türkiye · İl bazlı ilgi</h2></div><div class="small" style="margin-top:-8px;margin-bottom:14px">81 il haritasında açılan il detayları. Renk yoğunluğu etkileşim miktarını gösterir. Haritadan veya listeden bir il seçebilirsiniz.</div><div class="map-layout"><div><div class="admin-map" id="adminMap">Harita yükleniyor…</div><div class="map-tip" id="adminMapTip"><span class="desktop-map-tip">Bir ilin üzerine gelerek etkileşim sayısını görüntüleyin.</span><span class="mobile-map-tip">Haritada bir ile dokunarak etkileşim sayısını görüntüleyin.</span></div></div><div><input class="province-search" id="provinceSearch" type="search" placeholder="İl ara…" autocomplete="off"/><div class="list province-card" id="provinceViews"></div></div></div></section>
-
-  <section class="content-performance"><div class="card"><h2>En çok açılan videolar</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">Video ve oynatma kontrolleri.</div><div class="list" id="videoOpens"></div></div><div class="card"><h2>İndirilen içerikler</h2><div class="small" style="margin-top:-8px;margin-bottom:12px">PDF, program ve indirilebilir içerik etkileşimleri.</div><div class="list" id="downloads"></div></div><div class="card ecenter-card"><div class="kpi-icon">⌕</div><h2>e-Merkez kullanımı</h2><div class="num" id="eCenterInteractions">—</div><div class="small">e-Merkez alanındaki toplam etkileşim</div></div></section>
-
-  <section class="card" id="seoHealth" style="margin-top:14px">
+<section class="card" id="seoHealth" style="margin-top:14px">
     <div class="education-head">
       <div><div class="section-title"><span class="ico">🔎</span><h2>SEO ve teknik erişilebilirlik</h2></div>
       <div class="small">Sunucudaki sitemap, galeri arşivi ve e-Merkez dosyalarından doğrulanan bilgiler</div></div>
@@ -261,12 +383,51 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
     <p class="small" id="seoChecks" style="margin-top:12px">Teknik kontrol henüz yüklenmedi.</p>
     <p class="small" id="seoLimit" style="margin-top:8px">Bu bölüm arama gösterimleri veya Core Web Vitals puanları değildir. Google Search Console ve saha hız ölçümleri ayrıca bağlanmalıdır.</p>
   </section>
-
-  <div class="note">Bu panel anonim site etkileşimleri üzerinden çalışır. IP adresi kaydedilmez. Tekil ziyaretçi ölçümü tarayıcıdaki anonim ziyaretçi kimliğine dayanır ve yaklaşık bir metriktir.</div>
+  </div>
 </main>
 
+<script id="dashboard-section-navigation">
+(() => {
+  const tabs=[...document.querySelectorAll('[data-dashboard-tab]')];
+  const period=document.getElementById('dashboardPeriod');
+  const fromLocation=()=>tabs.find(b=>'#'+b.dataset.dashboardTab===location.hash)||tabs[0];
+  function activate(button,{navigate=false,focusTab=false,focusPanel=false}={}){
+    const key=button.dataset.dashboardTab;
+    for(const tab of tabs){
+      const active=tab===button;
+      tab.setAttribute('aria-selected',String(active));
+      tab.tabIndex=active?0:-1;
+      document.getElementById(tab.getAttribute('aria-controls')).hidden=!active;
+    }
+    period.hidden=!['ozet','ziyaretciler','raporlar'].includes(key);
+    if(navigate){
+      if(location.hash!=='#'+key)history.pushState(null,'','#'+key);
+      window.scrollTo({top:0,behavior:'instant'});
+    }
+    if(focusTab)button.focus({preventScroll:true});
+    if(focusPanel)document.getElementById(button.getAttribute('aria-controls')).focus({preventScroll:true});
+  }
+  for(const [index,tab] of tabs.entries()){
+    tab.addEventListener('click',()=>activate(tab,{navigate:true,focusTab:true}));
+    tab.addEventListener('keydown',e=>{
+      const keys={ArrowLeft:(index+tabs.length-1)%tabs.length,ArrowRight:(index+1)%tabs.length,Home:0,End:tabs.length-1};
+      if(!Object.hasOwn(keys,e.key))return;
+      e.preventDefault();
+      activate(tabs[keys[e.key]],{navigate:true,focusTab:true});
+    });
+  }
+  document.querySelectorAll('[data-open-dashboard]').forEach(el=>el.addEventListener('click',()=>{
+    const target=tabs.find(t=>t.dataset.dashboardTab===el.dataset.openDashboard);
+    if(target)activate(target,{navigate:true,focusPanel:true});
+  }));
+  window.addEventListener('popstate',()=>activate(fromLocation()));
+  window.addEventListener('hashchange',()=>activate(fromLocation()));
+  activate(fromLocation());
+})();
+</script>
 <script>
 let currentRange="30d";
+const dashboardRangeNames={"24h":"Son 24 saat","7d":"Son 7 gün","30d":"Son 30 gün","90d":"Son 90 gün","1y":"Son 1 yıl","all":"Tüm kayıtlar"};
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
 function dateValue(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
@@ -303,7 +464,7 @@ function drawTraffic(){
  $("trafficTotal").textContent=fmt(total);
  $("trafficAverage").textContent=items.length?(total/items.length).toLocaleString("tr-TR",{maximumFractionDigits:1}):"—";
  $("trafficPeak").textContent=peak?trafficDate(peak.date)+" · "+fmt(peak.visits):"—";
- $("trafficRangeLabel").textContent="Seçili dönemdeki günlük oturum hareketi · "+items.length+" gün";
+ $("trafficRangeLabel").textContent="Seçili dönemde kaydedilen günlük ziyaretler · "+items.length+" gün";
  document.querySelectorAll("[data-traffic-type]").forEach(b=>b.classList.toggle("selected",b.dataset.trafficType===trafficType));
  document.querySelectorAll("[data-traffic-range]").forEach(b=>b.classList.toggle("selected",b.dataset.trafficRange===currentRange));
  if(!items.length){el.innerHTML='<div class="small">Bu dönemde günlük oturum verisi bulunamadı.</div>';$("trafficSelected").innerHTML="<span>Veri yok</span><strong>Başka bir dönem seçin</strong>";return;}
@@ -486,17 +647,29 @@ async function loadSeoHealth(){
       " · Kaynak dizini: "+fmt(d.resourceIndexPages||0)+" sayfa · Kaynak: sunucu dosyaları. Search Console gösterimleri, indeks durumu ve LCP/INP/CLS ölçümleri bu rapora dahil değildir.";
   }catch(e){status.textContent="Teknik SEO kontrolü alınamadı: "+e.message;}
 }
+function refreshDashboardPeriod(){
+  const showDate=s=>new Date(s+"T12:00:00").toLocaleDateString("tr-TR");
+  const label=currentRange==="custom"?showDate($("fromDate").value)+" – "+showDate($("toDate").value):dashboardRangeNames[currentRange];
+  $("dashboardPeriodLabel").textContent=label;
+  $("overviewPeriod").textContent=label;
+  document.querySelectorAll("[data-range],[data-traffic-range]").forEach(b=>{
+    b.setAttribute("aria-pressed",String((b.dataset.range||b.dataset.trafficRange)===currentRange));
+  });
+}
+let lastDashboardLoad=0;
 async function load(){
+  const loadId=++lastDashboardLoad;
+  refreshDashboardPeriod();
   document.body.classList.add("loading");
   try{
     const qs=new URLSearchParams({range:currentRange});
     if(currentRange==="custom"){qs.set("from",$("fromDate").value);qs.set("to",$("toDate").value);}
     const d=await api("/api/admin/stats?"+qs.toString());
+    if(loadId!==lastDashboardLoad)return;
     $("visits").textContent=fmt(d.visits);
     $("unique").textContent=fmt(d.uniqueVisitors);
     $("active").textContent=fmt(d.activeVisitors);
     $("duration").textContent=duration(d.averageSessionSeconds);
-    $("snapVisits").textContent=fmt(d.visits);$("snapUnique").textContent=fmt(d.uniqueVisitors);$("snapActive").textContent=fmt(d.activeVisitors);$("snapDuration").textContent=duration(d.averageSessionSeconds);
     renderExpandedAnalytics(d);
     renderChart(d.daily);
     renderList("sections",d.sections);
@@ -512,7 +685,7 @@ async function load(){
     loadSeoHealth();
   }catch(e){
     if(e.message!=="Oturum sona erdi.") console.error(e);
-  }finally{document.body.classList.remove("loading");}
+  }finally{if(loadId===lastDashboardLoad)document.body.classList.remove("loading");}
 }
 $("seoRefresh").addEventListener("click",loadSeoHealth);
 $("loginForm").addEventListener("submit",async e=>{
@@ -566,6 +739,9 @@ async function loadEducationStats(){
     const d=await response.json();
     const fmt=n=>Number(n).toLocaleString('tr-TR');
     el('eduTotalPeople').textContent=fmt(d.total.participants);
+    el('overviewPeople').textContent=fmt(d.total.participants);
+    el('overviewSessions').textContent=fmt(d.total.sessions);
+    el('overviewProvinces').textContent=fmt(d.total.provinces);
     el('eduFacePeople').textContent=fmt(d.face.participants);
     el('eduOnlinePeople').textContent=fmt(d.online.participants);
     el('eduFaceSessions').textContent=d.face.sessions+' eğitim ('+d.face.provinces+' il)';
