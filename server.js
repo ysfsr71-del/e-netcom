@@ -1617,7 +1617,7 @@ app.get("/api/admin/seo-health", requireAdmin, (req, res) => {
     const robots = read("robots.txt");
     const cop31 = read("cop31.html");
     const manifest = JSON.parse(read("gallery-manifest.json"));
-    const catalogue = JSON.parse(read("assets/database/database.json"));
+    const catalogue = JSON.parse(read("assets/database/database.json").replace(/^\uFEFF/, ""));
     const resources = Array.isArray(catalogue) ? catalogue : (catalogue.items || []);
     const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].replace(/&amp;/g, "&"));
     const cities = [...new Set(urls.filter(u => u.includes("/gallery.html?city=")).map(u => {

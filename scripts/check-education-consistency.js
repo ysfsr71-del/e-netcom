@@ -11,11 +11,17 @@ const shared=[...extras[1].matchAll(/\['([^']+)','([^']+)','[^']+','(Yüz yüze|
 .map(m=>({date:m[1],city:m[2],mode:m[3],participants:+m[4],id:m[5]}));
 const groups=new Map();for(const x of shared){if(!groups.has(x.id))groups.set(x.id,[]);groups.get(x.id).push(x)}
 const errors=[];const sums=[];
+const months=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const isoDate=date=>{
+ const [day,month,year]=date.trim().split(/\s+/);
+ const m=months.indexOf(month)+1;
+ return m&&day&&year?`${year}-${String(m).padStart(2,'0')}-${day.padStart(2,'0')}`:date;
+};
 for(const [id,arr] of groups){
  const ref=json.sessions.find(x=>x.id===id);
  if(!ref){errors.push('Missing shared session '+id);continue}
  const total=ref.total;
- if(ref.date!==arr[0].date)errors.push(id+' date mismatch');
+ if(arr.some(x=>isoDate(x.date)!==ref.date))errors.push(id+' date mismatch');
  if(ref.mode!==arr[0].mode)errors.push(id+' mode mismatch');
  const provinces=Object.keys(ref.provinces);
  if(provinces.length!==arr.length)errors.push(id+' province count mismatch');
@@ -29,7 +35,7 @@ for(const [id,arr] of groups){
 const all=[...base,...sums.map(x=>({mode:x.mode,participants:x.total}))];
 const sum=x=>x.reduce((n,a)=>n+a.participants,0);
 const result={sessions:all.length,provinces:new Set([...base.map(x=>x.city),...shared.map(x=>x.city)]).size,participants:sum(all),face:sum(all.filter(x=>x.mode==='Yüz yüze')),online:sum(all.filter(x=>x.mode==='Çevrimiçi')),onlineProvinces:new Set([...base.filter(x=>x.mode==='Çevrimiçi').map(x=>x.city),...shared.filter(x=>x.mode==='Çevrimiçi').map(x=>x.city)]).size};
-const expected={sessions:34,provinces:45,participants:2122,face:1283,online:839,onlineProvinces:24};
+const expected={sessions:42,provinces:62,participants:2806,face:1506,online:1300,onlineProvinces:37};
 for(const [key,value] of Object.entries(expected))if(result[key]!==value)errors.push('Expected '+key+'='+value+', got '+result[key]);
 const oct31=json.sessions.find(x=>x.id==='bingol-cankiri-edirne-mus-sivas-2026-10-31');
 if(!oct31||oct31.total!==178)errors.push('31 October 2026 must remain 178 participants');
