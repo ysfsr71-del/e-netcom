@@ -994,5 +994,35 @@
       "name": "afis.jpg",
       "type": "file"
     }
+  ],
+  "batman": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
+  ],
+  "canakkale": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
+  ],
+  "duzce": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
+  ],
+  "yalova": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
+  ],
+  "bayburt": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
   ]
 }
