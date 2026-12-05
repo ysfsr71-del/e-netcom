@@ -964,5 +964,35 @@
       "name": "afis.jpg",
       "type": "file"
     }
+  ],
+  "amasya": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
+  ],
+  "artvin": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
+  ],
+  "kastamonu": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
+  ],
+  "kirikkale": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
+  ],
+  "nevsehir": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
   ]
 }
