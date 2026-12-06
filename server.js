@@ -1148,6 +1148,7 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
+["2026-12-06","Yeşil Rehber: çevre haberciliği ve medya okuryazarlığı","Algoritmalar, yankı odası, doomscrolling ve yanlış denge dört yeni konu olarak Medya ve İletişim bölümünde üç dilde yayımlandı. İklim dezenformasyonu ve görsel doğrulama yazıları uygulama örnekleriyle genişletildi. Dil bağlantıları ve site haritaları güncellendi."],
 ["2026-12-06","Çok dilli ana sayfa ve Yeşil Rehber SEO iyileştirmeleri","İngilizce ve Almanca ana sayfada menü, basın ve rehber metinleri ile diline uygun bağlantılar düzeltildi. Yeşil Rehber’de 15 sayfaya varsayılan dil etiketi, üç sayfaya görsel ölçüleri eklendi; üç konu uygulama örnekleriyle üç dilde genişletildi."],
 ["2026-12-06","Basın arşivleri üç dilde eşitlendi","Türkçe, İngilizce ve Almanca basın sayfaları 82 kayıtla eşitlendi. Özgün haber başlıkları ve kaynak bağlantıları korundu. Kayıt sayacı, arama motoru verisi ve ana sayfaya dönüş bağlantıları düzeltildi; dil sürümleri yayımlama sırasında Türkçe arşivden eşitleniyor."],
 ["2026-12-06","6 Aralık Çorum eğitimi ve program afişi","Çorum eğitiminin 32 katılımcılı kaydı, eğitim arşivi ve haritada doğrulandı. Program afişi JPG olarak Çorum’un Program Akışı bağlantısına eklendi ve galeri üç dilde site haritasına alındı. Proje toplamı 44 eğitim, 68 il ve 2.985 katılımcıya ulaştı."],
@@ -1265,6 +1266,7 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
+["2026-12-06","Green Guide: environmental news and media literacy","Four new topics cover algorithms, echo chambers, doomscrolling and false balance in three languages. Climate misinformation and image verification were expanded with practical exercises. Language links and sitemaps were updated."],
 ["2026-12-06","Multilingual homepage and Green Guide SEO improvements","Homepage navigation, press and guide copy and language-specific links were corrected in English and German. Default-language annotations were added on 15 Green Guide pages, image dimensions on three pages, and three topics were expanded with practical examples in all three languages."],
 ["2026-12-06","Press archives synchronized across all three languages","The Turkish, English and German press archives now share 82 records. Original headlines and source links were preserved. Page counters, structured data and return links were corrected; localized archives are synchronized from the Turkish archive at deployment."],
 ["2026-12-06","6 December Çorum training and programme poster","The Çorum training record with 32 participants was verified in the training archive and on the map. The JPG poster was added to Çorum’s Programme link and the gallery was included in the sitemap in three languages. Project totals reached 44 sessions, 68 provinces and 2,985 participants."],

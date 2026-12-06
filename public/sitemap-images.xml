@@ -293,4 +293,52 @@
     <loc>https://enetcomproject.com/gallery.html?city=%C3%87orum</loc>
     <image:image><image:loc>https://enetcomproject.com/corum/afis.jpg</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://enetcomproject.com/rehber/sosyal-medya-algoritmalari-cevre-haberleri/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-medya-algo.svg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/en/guide/social-media-algorithms-environmental-news/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-medya-algo.svg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/de/ratgeber/social-media-algorithmen-umweltnachrichten/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-medya-algo.svg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/rehber/yanki-odasi-cevre-haberleri/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-medya-echo.svg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/en/guide/echo-chambers-environmental-news/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-medya-echo.svg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/de/ratgeber/echokammern-umweltnachrichten/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-medya-echo.svg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/rehber/doomscrolling-cevre-haberleri/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-medya-doom.svg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/en/guide/doomscrolling-environmental-news/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-medya-doom.svg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/de/ratgeber/doomscrolling-umweltnachrichten/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-medya-doom.svg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/rehber/yanlis-denge-tuzagi-iklim-haberciligi/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-medya-balance.svg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/en/guide/false-balance-climate-journalism/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-medya-balance.svg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/de/ratgeber/falsche-ausgewogenheit-klimajournalismus/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-medya-balance.svg</image:loc></image:image>
+  </url>
 </urlset>
