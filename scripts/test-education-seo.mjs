@@ -32,7 +32,7 @@ for(const [lang,press,date] of [['tr','/basinda.html','5 Aralık 2026'],['en','/
  assert.ok(joint[0].textContent.includes(date)&&joint[0].querySelector('.people').textContent.startsWith('147 '));
  const corum=cards.filter(card=>card.querySelector('h3').textContent.trim()==='Çorum');
  assert.equal(corum.length,1);
- assert.ok(corum[0].querySelector('.people').textContent.startsWith('31 '));
+ assert.ok(corum[0].querySelector('.people').textContent.startsWith('32 '));
  archive.dom.window.close();
  for(const city of cities){
   const url=galleryUrl(city,lang);
