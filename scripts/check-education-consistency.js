@@ -35,7 +35,7 @@ for(const [id,arr] of groups){
 const all=[...base,...sums.map(x=>({mode:x.mode,participants:x.total}))];
 const sum=x=>x.reduce((n,a)=>n+a.participants,0);
 const result={sessions:all.length,provinces:new Set([...base.map(x=>x.city),...shared.map(x=>x.city)]).size,participants:sum(all),face:sum(all.filter(x=>x.mode==='Yüz yüze')),online:sum(all.filter(x=>x.mode==='Çevrimiçi')),onlineProvinces:new Set([...base.filter(x=>x.mode==='Çevrimiçi').map(x=>x.city),...shared.filter(x=>x.mode==='Çevrimiçi').map(x=>x.city)]).size};
-const expected={sessions:43,provinces:67,participants:2953,face:1506,online:1447,onlineProvinces:42};
+const expected={sessions:44,provinces:68,participants:2984,face:1506,online:1478,onlineProvinces:43};
 for(const [key,value] of Object.entries(expected))if(result[key]!==value)errors.push('Expected '+key+'='+value+', got '+result[key]);
 const oct31=json.sessions.find(x=>x.id==='bingol-cankiri-edirne-mus-sivas-2026-10-31');
 if(!oct31||oct31.total!==178)errors.push('31 October 2026 must remain 178 participants');

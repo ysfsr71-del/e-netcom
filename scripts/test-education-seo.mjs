@@ -13,7 +13,7 @@ async function html(p) {
   return {dom,doc:dom.window.document,response};
 }
 const summary=await (await get('/api/public/education-summary')).json();
-const cities=['Bitlis','Elazığ','Karabük','Kars','Tokat','Malatya','Trabzon','Kastamonu'];
+const cities=['Bitlis','Elazığ','Karabük','Kars','Tokat','Malatya','Trabzon','Kastamonu','Çorum'];
 const sitemap=await (await get('/sitemap.xml')).text();
 const registered=sitemapGalleryCities(sitemap);
 const imageSitemap=sitemapGalleryCities(await (await get('/sitemap-images.xml')).text());
@@ -27,8 +27,12 @@ for(const [lang,press,date] of [['tr','/basinda.html','5 Aralık 2026'],['en','/
  const archive=await html('/egitimler.html'+qs);
  const cards=[...archive.doc.querySelectorAll('#educationRecords .record')];
  assert.equal(cards.length,summary.total.sessions);
- assert.equal(cards.filter(card=>card.querySelector('h3').textContent.includes('Bitlis, Elazığ, Karabük, Kars, Tokat')).length,1);
- assert.ok(cards[0].textContent.includes(date)&&cards[0].querySelector('.people').textContent.startsWith('147 '));
+ const joint=cards.filter(card=>card.querySelector('h3').textContent.includes('Bitlis, Elazığ, Karabük, Kars, Tokat'));
+ assert.equal(joint.length,1);
+ assert.ok(joint[0].textContent.includes(date)&&joint[0].querySelector('.people').textContent.startsWith('147 '));
+ const corum=cards.filter(card=>card.querySelector('h3').textContent.trim()==='Çorum');
+ assert.equal(corum.length,1);
+ assert.ok(corum[0].querySelector('.people').textContent.startsWith('31 '));
  archive.dom.window.close();
  for(const city of cities){
   const url=galleryUrl(city,lang);
@@ -42,6 +46,6 @@ for(const [lang,press,date] of [['tr','/basinda.html','5 Aralık 2026'],['en','/
   assert.equal(gallery.doc.querySelectorAll('link[hreflang]').length,4);
   gallery.dom.window.close();
  }
- console.log(lang+': localized press, first-response training archive and eight city galleries verified');
+ console.log(lang+': localized press, first-response training archive and nine city galleries verified');
 }
 assert.match((await get('/gallery.html?city=seo-audit-invalid-city')).headers.get('x-robots-tag'),/noindex/);

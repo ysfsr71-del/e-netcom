@@ -1054,5 +1054,11 @@
       "name": "afis.jpg",
       "type": "file"
     }
+  ],
+  "corum": [
+    {
+      "name": "afis.jpg",
+      "type": "file"
+    }
   ]
 }
