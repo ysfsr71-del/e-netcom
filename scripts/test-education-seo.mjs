@@ -21,7 +21,7 @@ for(const city of cities){assert.ok(registered.has(city),city);assert.ok(imageSi
 for(const [lang,press,date] of [['tr','/basinda.html','5 Aralık 2026'],['en','/en/press.html','5 December 2026'],['de','/de/presse.html','5. Dezember 2026']]){
  const qs=lang==='tr'?'':'?lang='+lang;
  const home=await html('/'+qs);
- assert.deepEqual([...home.doc.querySelectorAll('a[data-press-link]')].map(a=>a.getAttribute('href')),[press,press]);
+ assert.deepEqual([...home.doc.querySelectorAll('a[data-press-link]')].map(a=>a.getAttribute('href')),[press,press,press]);
  home.dom.window.close();
  const pressPage=await html(press);assert.equal(pressPage.doc.documentElement.lang,lang);pressPage.dom.window.close();
  const archive=await html('/egitimler.html'+qs);
