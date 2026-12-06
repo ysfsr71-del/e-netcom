@@ -1148,6 +1148,7 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
+["2026-12-06","Basın arşivleri üç dilde eşitlendi","Türkçe, İngilizce ve Almanca basın sayfaları 82 kayıtla eşitlendi. Özgün haber başlıkları ve kaynak bağlantıları korundu. Kayıt sayacı, arama motoru verisi ve ana sayfaya dönüş bağlantıları düzeltildi; dil sürümleri yayımlama sırasında Türkçe arşivden eşitleniyor."],
 ["2026-12-06","6 Aralık Çorum eğitimi ve program afişi","Çorum eğitiminin 31 katılımcılı kaydı, eğitim arşivi ve haritada doğrulandı. Program afişi JPG olarak Çorum’un Program Akışı bağlantısına eklendi ve galeri üç dilde site haritasına alındı. Proje toplamı 44 eğitim, 68 il ve 2.984 katılımcıya ulaştı."],
 ["2026-12-05","Eğitim arşivi ve il galerilerinin arama görünürlüğü iyileştirildi","Eğitim Arşivi’nin 43 oturumu üç dilde ilk sayfa yanıtına alındı. Medyası doğrulanan 30 il galerisinin üç dildeki adresleri site haritasına eklendi; SEO paneli yayımlanan galerilerle site haritasını karşılaştırıyor. İngilizce ve Almanca ana sayfalar kendi dillerindeki basın arşivlerine bağlandı."],
 ["2026-12-05","5 Aralık ortak çevrimiçi eğitim ve program afişi","Bitlis (25), Elazığ (23), Karabük (28), Kars (37) ve Tokat (34) için ortak çevrimiçi eğitim, tek oturum ve 147 katılımcı olarak kaydedildi. JPG program afişi beş ilin Program Akışı bağlantılarına eklendi. Bu kayıtla proje toplamı 43 eğitim, 67 il ve 2.953 katılımcıya ulaştı."],
@@ -1263,6 +1264,7 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
+["2026-12-06","Press archives synchronized across all three languages","The Turkish, English and German press archives now share 82 records. Original headlines and source links were preserved. Page counters, structured data and return links were corrected; localized archives are synchronized from the Turkish archive at deployment."],
 ["2026-12-06","6 December Çorum training and programme poster","The Çorum training record with 31 participants was verified in the training archive and on the map. The JPG poster was added to Çorum’s Programme link and the gallery was included in the sitemap in three languages. Project totals reached 44 sessions, 68 provinces and 2,984 participants."],
 ["2026-12-05","Improved search discoverability for the training archive and province galleries","All 43 training sessions are rendered in the initial response in three languages. Three language versions of 30 verified province galleries were added to the sitemap, and the SEO panel now compares published galleries against the sitemap. The English and German homepages now link to their respective press archives."],
 ["2026-12-05","5 December joint online training and programme poster","The joint online training for Bitlis (25), Elazığ (23), Karabük (28), Kars (37) and Tokat (34) was recorded as one session with 147 participants. The JPG programme poster was added to each province’s Programme link. Project totals reached 43 sessions, 67 provinces and 2,953 participants."],

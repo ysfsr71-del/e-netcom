@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "prestart": "node scripts/prerender.mjs && node scripts/sync-gallery-sitemap.mjs",
+    "prestart": "node scripts/prerender.mjs && node scripts/sync-gallery-sitemap.mjs && node scripts/sync-press-locales.mjs",
     "audit:education": "node scripts/check-education-consistency.js",
     "audit:guide": "node scripts/audit-guide-seo.mjs",
     "audit:guide:strict": "node scripts/audit-guide-seo.mjs --strict"
