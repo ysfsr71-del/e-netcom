@@ -1148,6 +1148,7 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
+["2026-12-07","21 Kasım ortak çevrimiçi eğitim görseli","Batman, Çanakkale, Düzce ve Yalova için aynı eğitim görseli ayrı il galerilerine eklendi. Program afişleri, oturum kaydı ve katılımcı sayıları korundu."],
 ["2026-12-07","Ana sayfa eğitim il sayıları","Ana sayfanın ilk yüklemesinde eğitim il sayıları üç dilde eğitim kayıtlarından hesaplanıyor. Yüz yüze 25 ve çevrimiçi 43 il, tarayıcıda gösterilen harita bilgileriyle eşitlendi; eğitim kayıtları değiştirilmedi."],
 ["2026-12-06","Yeşil Rehber: çevre haberciliği ve medya okuryazarlığı","Algoritmalar, yankı odası, doomscrolling ve yanlış denge dört yeni konu olarak Medya ve İletişim bölümünde üç dilde yayımlandı. İklim dezenformasyonu ve görsel doğrulama yazıları uygulama örnekleriyle genişletildi. Dil bağlantıları ve site haritaları güncellendi."],
 ["2026-12-06","Çok dilli ana sayfa ve Yeşil Rehber SEO iyileştirmeleri","İngilizce ve Almanca ana sayfada menü, basın ve rehber metinleri ile diline uygun bağlantılar düzeltildi. Yeşil Rehber’de 15 sayfaya varsayılan dil etiketi, üç sayfaya görsel ölçüleri eklendi; üç konu uygulama örnekleriyle üç dilde genişletildi."],
@@ -1267,6 +1268,7 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
+["2026-12-07","21 November joint online training image","The same training image was added to the individual Batman, Çanakkale, Düzce and Yalova galleries. Programme posters, the session record and attendance figures were unchanged."],
 ["2026-12-07","Homepage training coverage by province","The initial homepage now derives province counts from training records in all three languages. The map legend matches the rendered page: 25 in-person and 43 online provinces. Training records were unchanged."],
 ["2026-12-06","Green Guide: environmental news and media literacy","Four new topics cover algorithms, echo chambers, doomscrolling and false balance in three languages. Climate misinformation and image verification were expanded with practical exercises. Language links and sitemaps were updated."],
 ["2026-12-06","Multilingual homepage and Green Guide SEO improvements","Homepage navigation, press and guide copy and language-specific links were corrected in English and German. Default-language annotations were added on 15 Green Guide pages, image dimensions on three pages, and three topics were expanded with practical examples in all three languages."],

@@ -176,6 +176,7 @@
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Batman</loc>
     <image:image><image:loc>https://enetcomproject.com/batman/afis.jpg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/batman/gorsel01.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Bayburt</loc>
@@ -188,6 +189,7 @@
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=%C3%87anakkale</loc>
     <image:image><image:loc>https://enetcomproject.com/canakkale/afis.jpg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/canakkale/gorsel01.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Diyarbak%C4%B1r</loc>
@@ -199,6 +201,7 @@
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=D%C3%BCzce</loc>
     <image:image><image:loc>https://enetcomproject.com/duzce/afis.jpg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/duzce/gorsel01.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Elaz%C4%B1%C4%9F</loc>
@@ -283,6 +286,7 @@
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Yalova</loc>
     <image:image><image:loc>https://enetcomproject.com/yalova/afis.jpg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/yalova/gorsel01.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Yozgat</loc>
