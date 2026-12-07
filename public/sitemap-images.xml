@@ -163,6 +163,7 @@
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Amasya</loc>
     <image:image><image:loc>https://enetcomproject.com/amasya/afis.jpg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/amasya/gorsel.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Ardahan</loc>
@@ -172,6 +173,7 @@
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Artvin</loc>
     <image:image><image:loc>https://enetcomproject.com/artvin/afis.jpg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/artvin/gorsel.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Batman</loc>
@@ -227,10 +229,12 @@
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Kastamonu</loc>
     <image:image><image:loc>https://enetcomproject.com/kastamonu/afis.jpg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/kastamonu/gorsel.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=K%C4%B1r%C4%B1kkale</loc>
     <image:image><image:loc>https://enetcomproject.com/kirikkale/afis.jpg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/kirikkale/gorsel.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Malatya</loc>
@@ -246,6 +250,7 @@
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Nev%C5%9Fehir</loc>
     <image:image><image:loc>https://enetcomproject.com/nevsehir/afis.jpg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/nevsehir/gorsel.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Osmaniye</loc>
