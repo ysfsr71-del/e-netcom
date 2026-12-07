@@ -1,5 +1,6 @@
 // Run against a local app started through `npm start` (which prerenders both locales).
 import assert from 'node:assert/strict';
+import {readEducationSummary} from '../education-summary.js';
 import {JSDOM,VirtualConsole} from 'jsdom';
 
 const origin=process.argv[2]||'http://localhost:3000';
@@ -8,10 +9,17 @@ const locales={
  en:{guide:'/en/guide/',press:'/en/press.html',guideName:'Green Guide',pressName:'e-NetCoM in the Press',contact:'Contact',story:'The Project Story',outputs:'Project Outputs',article:'A greener future starts with you.',menu:'Open menu'},
  de:{guide:'/de/ratgeber/',press:'/de/presse.html',guideName:'Grüner Ratgeber',pressName:'e-NetCoM in der Presse',contact:'Kontakt',story:'Die Projektgeschichte',outputs:'Projektergebnisse',article:'Eine grünere Zukunft beginnt mit dir.',menu:'Menü öffnen'}
 };
+const {face,online}=readEducationSummary(process.cwd());
+const mapLegends={
+ tr:[`Yüz yüze eğitim (${face.provinces} il)`,`Çevrimiçi eğitim (${online.provinces} il)`],
+ en:[`Face-to-face training (${face.provinces} provinces)`,`Online training (${online.provinces} provinces)`],
+ de:[`Präsenzschulung (${face.provinces} Provinzen)`,`Online-Schulung (${online.provinces} Provinzen)`]
+};
 function assertLocale(doc,lang){
  const l=locales[lang];
  const text=selector=>doc.querySelector(selector)?.textContent.trim();
  assert.equal(doc.documentElement.lang,lang);
+ assert.deepEqual([text('[data-hero="legend-face"]'),text('[data-hero="legend-online"]')],mapLegends[lang]);
  const guides=[...doc.querySelectorAll('a[data-green-guide]')];
  assert.equal(guides.length,7);
  for(const guide of guides)assert.equal(guide.getAttribute('href'),l.guide);

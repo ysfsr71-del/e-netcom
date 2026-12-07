@@ -209,8 +209,9 @@ export function installSeo(app,dir){
   }
  }catch(error){console.error('Gallery SEO inventory:',error.message);}
  const galleryTraining=new Map();
+ let educationSummary;
  try{
-  const data=readEducationSummary(dir);
+  const data=educationSummary=readEducationSummary(dir);
   const totals=new Map(data.uniqueShared.map(row=>[row.sharedId,row.participants]));
   const rows=[...data.trainings,...data.shared].map(row=>({...row,when:parseDate(row.date)}));
   rows.sort((a,b)=>Number(b.when||0)-Number(a.when||0));
@@ -232,6 +233,17 @@ export function installSeo(app,dir){
   if(req.path==='/egitimler.html'){
     try{html=injectEducationArchive(html,dir,lang);}
     catch(error){console.error('Education archive:',error.message);return res.sendStatus(503);}
+  }
+  if(req.path==='/'&&educationSummary){
+    // Render the same province totals before JS, for search engines and slow connections.
+    const {face,online}=educationSummary;
+    const labels={
+      tr:[`Yüz yüze eğitim (${face.provinces} il)`,`Çevrimiçi eğitim (${online.provinces} il)`],
+      en:[`Face-to-face training (${face.provinces} provinces)`,`Online training (${online.provinces} provinces)`],
+      de:[`Präsenzschulung (${face.provinces} Provinzen)`,`Online-Schulung (${online.provinces} Provinzen)`]
+    }[lang];
+    html=html.replace(/(<b\s+data-hero="legend-(face|online)"[^>]*>)[^<]*(<\/b>)/g,
+      (_,open,mode,close)=>open+esc(labels[mode==='face'?0:1])+close);
   }
   if(req.path==='/'&&lang!=='tr'){
     const press=lang==='en'?'/en/press.html':'/de/presse.html';

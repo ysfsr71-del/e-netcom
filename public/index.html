@@ -1791,7 +1791,7 @@ footer .footer-page-nav a{display:inline-block;margin:0;color:#d7f2e7;font-size:
         </div>
       </div>
       <div class="hero-legend">
-        <span><i class="face"></i><b data-hero="legend-face">Yüz yüze eğitim (23 il)</b></span>
+        <span><i class="face"></i><b data-hero="legend-face">Yüz yüze eğitim (25 il)</b></span>
         <span><i class="online"></i><b data-hero="legend-online">Çevrimiçi eğitim (43 il)</b></span>
         <span><i class="none"></i><b data-hero="legend-none">Henüz faaliyet yok</b></span>
       </div>
@@ -2296,7 +2296,7 @@ function updateComputedStats(lang){
   const totalParticipants=completed.reduce((n,x)=>n+Number(x.participants||0),0);
   const faceParticipants=face.reduce((n,x)=>n+Number(x.participants||0),0);
   const provinceCount=new Set([...completed.map(x=>x.city),...additionalActivities.filter(x=>x[7]==='completed').map(x=>x[1])]).size;
-  const faceProvinceCount=new Set(face.map(x=>x.city)).size;
+  const faceProvinceCount=new Set([...face.map(x=>x.city),...additionalActivities.filter(x=>x[7]==='completed'&&x[3]==='Yüz yüze').map(x=>x[1])]).size;
   const onlineProvinceCount=new Set([...online.map(x=>x.city),...additionalActivities.filter(x=>x[7]==='completed'&&x[3]==='Çevrimiçi').map(x=>x[1])]).size;
   const fmt=n=>Number(n).toLocaleString('tr-TR');
   const set=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=val;};
@@ -2615,8 +2615,6 @@ const _v27Translations={
   'BİRLİKTE':['WITH YOUNG PEOPLE','JUNGEN MENSCHEN'],
   'DAHA YEŞİL':['FOR A GREENER','FÜR EINE GRÜNERE'],
   'BİR GELECEK':['FUTURE','ZUKUNFT'],
-  'Yüz yüze eğitim (23 il)':['Face-to-face training (21 provinces)','Präsenzschulung (21 Provinzen)'],
-  'Çevrimiçi eğitim (43 il)':['Online training (24 provinces)','Online-Schulung (24 Provinzen)'],
   'Henüz faaliyet yok':['No activity yet','Noch keine Aktivität'],
   '81 İl haritasını incele':['Explore the 81-province map','Karte der 81 Provinzen ansehen'],
   'E-posta':['Email','E-Mail'],
@@ -2839,7 +2837,7 @@ const _v27ExtraTranslations={
         networkEyebrow:'e-NetCoM AĞI',networkTitle:"Türkiye'nin her yerinde.",
         networkSubtitle:'81 ili kapsayan iletişim ağıyla daha yeşil bir gelecek için.',
         stat1:'gerçekleşen eğitim',stat2:'katılımcı',stat3:'il ağı',
-        face:'Yüz yüze eğitim (23 il)',online:'Çevrimiçi eğitim (43 il)',none:'Henüz faaliyet yok',
+        none:'Henüz faaliyet yok',
         map:'81 İl haritasını incele',
         motto:'GENÇLERLE<br/>BİRLİKTE<br/>DAHA YEŞİL<br/>BİR GELECEK'
       },
@@ -2851,7 +2849,7 @@ const _v27ExtraTranslations={
         networkEyebrow:'e-NetCoM NETWORK',networkTitle:'Across Türkiye.',
         networkSubtitle:'Building a greener future through a communication network spanning all 81 provinces.',
         stat1:'completed trainings',stat2:'participants',stat3:'provincial network',
-        face:'Face-to-face training (21 provinces)',online:'Online training (24 provinces)',none:'No activity yet',
+        none:'No activity yet',
         map:'Explore the 81-province map',
         motto:'TOGETHER<br/>WITH YOUNG PEOPLE<br/>FOR A GREENER<br/>FUTURE'
       },
@@ -2863,7 +2861,7 @@ const _v27ExtraTranslations={
         networkEyebrow:'e-NetCoM NETZWERK',networkTitle:'In der ganzen Türkei.',
         networkSubtitle:'Für eine grünere Zukunft mit einem Kommunikationsnetzwerk in allen 81 Provinzen.',
         stat1:'durchgeführte Schulungen',stat2:'Teilnehmende',stat3:'Provinznetzwerk',
-        face:'Präsenzschulung (21 Provinzen)',online:'Online-Schulung (24 Provinzen)',none:'Noch keine Aktivität',
+        none:'Noch keine Aktivität',
         map:'Karte der 81 Provinzen ansehen',
         motto:'GEMEINSAM MIT<br/>JUNGEN MENSCHEN<br/>FÜR EINE GRÜNERE<br/>ZUKUNFT'
       }
@@ -2876,7 +2874,7 @@ const _v27ExtraTranslations={
     set('discover',H.discover);set('workshop',H.workshop);
     set('network-eyebrow',H.networkEyebrow);set('network-title',H.networkTitle);set('network-subtitle',H.networkSubtitle);
     set('stat1',H.stat1);set('stat2',H.stat2);set('stat3',H.stat3);
-    set('legend-face',H.face);set('legend-online',H.online);set('legend-none',H.none);
+    set('legend-none',H.none);
     set('map-link',H.map);set('motto',H.motto,true);applyHeroCarouselTranslations(lang);
   }
 
