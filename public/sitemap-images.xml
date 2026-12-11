@@ -350,4 +350,16 @@
     <loc>https://enetcomproject.com/de/ratgeber/falsche-ausgewogenheit-klimajournalismus/</loc>
     <image:image><image:loc>https://enetcomproject.com/assets/cevre-medya-balance.svg</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://enetcomproject.com/rehber/cevre-haberlerinde-risk-dili/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-haberi-manset-karsilastirma.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/en/guide/risk-language-environmental-headlines/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-haberi-manset-karsilastirma.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/de/ratgeber/risikosprache-umweltmeldungen/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/cevre-haberi-manset-karsilastirma.png</image:loc></image:image>
+  </url>
 </urlset>

@@ -1148,6 +1148,7 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
+["2026-12-11", "Yeşil Rehber: Çevre haberlerinde risk dili", "MGM’nin 2026 su yılı verileriyle manşette karşılaştırma dönemi, coğrafi ölçek ve kuraklık iddialarını ayıran 10 dakikalık sınıf etkinliği üç dilde yayımlandı. Rehber arşivleri, ilgili yazı bağlantıları ve site haritaları güncellendi."],
 ["2026-12-07","28 Kasım ortak çevrimiçi eğitim görseli","Amasya, Artvin, Kastamonu, Kırıkkale ve Nevşehir için eğitim görseli il galerilerine ayrı ayrı eklendi. Mevcut program afişleri ve katılımcı kayıtları korundu."],
 ["2026-12-07","21 Kasım ortak çevrimiçi eğitim görseli","Batman, Çanakkale, Düzce ve Yalova için aynı eğitim görseli ayrı il galerilerine eklendi. Program afişleri, oturum kaydı ve katılımcı sayıları korundu."],
 ["2026-12-07","Ana sayfa eğitim il sayıları","Ana sayfanın ilk yüklemesinde eğitim il sayıları üç dilde eğitim kayıtlarından hesaplanıyor. Yüz yüze 25 ve çevrimiçi 43 il, tarayıcıda gösterilen harita bilgileriyle eşitlendi; eğitim kayıtları değiştirilmedi."],
@@ -1270,6 +1271,7 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
+["2026-12-11", "Green Guide: Risk language in environmental headlines", "A 10-minute classroom exercise using MGM’s 2026 water-year data to distinguish baselines, geographic scale and drought claims was published in three languages. Guide archives, related links and sitemaps were updated."],
 ["2026-12-07","28 November joint online training image","The training image was added separately to the Amasya, Artvin, Kastamonu, Kırıkkale and Nevşehir galleries. Existing programme posters and attendance records were unchanged."],
 ["2026-12-07","21 November joint online training image","The same training image was added to the individual Batman, Çanakkale, Düzce and Yalova galleries. Programme posters, the session record and attendance figures were unchanged."],
 ["2026-12-07","Homepage training coverage by province","The initial homepage now derives province counts from training records in all three languages. The map legend matches the rendered page: 25 in-person and 43 online provinces. Training records were unchanged."],
