@@ -13,7 +13,7 @@ async function html(p) {
   return {dom,doc:dom.window.document,response};
 }
 const summary=await (await get('/api/public/education-summary')).json();
-const cities=['Bitlis','Elazığ','Karabük','Kars','Tokat','Malatya','Trabzon','Kastamonu','Çorum'];
+const cities=['Bitlis','Elazığ','Karabük','Kars','Tokat','Malatya','Trabzon','Kastamonu','Çorum','Bolu','Giresun','Kilis'];
 const sitemap=await (await get('/sitemap.xml')).text();
 const registered=sitemapGalleryCities(sitemap);
 const imageSitemap=sitemapGalleryCities(await (await get('/sitemap-images.xml')).text());
@@ -22,6 +22,11 @@ for(const [lang,press,date] of [['tr','/basinda.html','5 Aralık 2026'],['en','/
  const qs=lang==='tr'?'':'?lang='+lang;
  const home=await html('/'+qs);
  assert.deepEqual([...home.doc.querySelectorAll('a[data-press-link]')].map(a=>a.getAttribute('href')),[press,press,press]);
+ for(const id of ['heroParticipantCount','impactTotalParticipants','mapParticipantCount']){
+  assert.equal(home.doc.getElementById(id).textContent.replace(/\D/g,''),String(summary.total.participants),id);
+ }
+ for(const id of ['heroTrainingCount','impactActivityCount'])assert.equal(+home.doc.getElementById(id).textContent,summary.total.sessions,id);
+ assert.equal(+home.doc.getElementById('impactProvinceCount').textContent,summary.total.provinces);
  home.dom.window.close();
  const pressPage=await html(press);assert.equal(pressPage.doc.documentElement.lang,lang);pressPage.dom.window.close();
  const archive=await html('/egitimler.html'+qs);
@@ -33,6 +38,10 @@ for(const [lang,press,date] of [['tr','/basinda.html','5 Aralık 2026'],['en','/
  const corum=cards.filter(card=>card.querySelector('h3').textContent.trim()==='Çorum');
  assert.equal(corum.length,1);
  assert.ok(corum[0].querySelector('.people').textContent.startsWith('32 '));
+ const december=cards.filter(card=>card.querySelector('h3').textContent.includes('Bolu, Giresun, Kilis'));
+ assert.equal(december.length,1);
+ assert.ok(december[0].querySelector('.people').textContent.startsWith('61 '));
+ assert.deepEqual([...december[0].querySelectorAll('a')].map(a=>new URL(a.href,canonicalOrigin).searchParams.get('city')),['Bolu','Giresun','Kilis']);
  archive.dom.window.close();
  for(const city of cities){
   const url=galleryUrl(city,lang);
@@ -46,6 +55,6 @@ for(const [lang,press,date] of [['tr','/basinda.html','5 Aralık 2026'],['en','/
   assert.equal(gallery.doc.querySelectorAll('link[hreflang]').length,4);
   gallery.dom.window.close();
  }
- console.log(lang+': localized press, first-response training archive and nine city galleries verified');
+ console.log(lang+': localized press, education totals, archive and province galleries verified');
 }
 assert.match((await get('/gallery.html?city=seo-audit-invalid-city')).headers.get('x-robots-tag'),/noindex/);

@@ -63,15 +63,20 @@ export function renderEducationArchive(doc,data,manifest,lang) {
   records.sort((a,b)=>(b.when||0)-(a.when||0)||turkishSort.compare(a.city,b.city));
   const hasPhotos=city=>Array.isArray(manifest[citySlug(city)])&&manifest[citySlug(city)]
     .some(({name})=>/\.(jpe?g|png|webp|gif|avif)$/i.test(name)&&!/(afis|poster|program|programme|plakat|etkinlik)/i.test(name));
+  const hasPoster=city=>Array.isArray(manifest[citySlug(city)])&&manifest[citySlug(city)]
+    .some(({name})=>/\.(jpe?g|png|webp|pdf)$/i.test(name)&&/(afis|poster|program|programme|plakat|etkinlik)/i.test(name));
   const mount=doc.getElementById('educationRecords');
   if(mount)mount.innerHTML=records.map((a,i)=>{
     const type=a.mode==='Yüz yüze'?'face':'online';
     const name=a.cities.join(', '),city=a.cities[0],joint=a.cities.length>1;
-    const gallery='/gallery.html?city='+encodeURIComponent(city);
+    const posterCities=joint?a.cities.filter(hasPoster):[city];
+    const posterLinks=(posterCities.length?posterCities:[city]).map(posterCity=>
+      '<a href="/gallery.html?city='+encodeURIComponent(posterCity)+'&amp;view=poster'+localeQuery+'">'+
+      esc(joint&&posterCities.length>1?posterCity+' · '+L.poster:L.poster)+'</a>').join(' · ');
     const photoCity=a.cities.find(hasPhotos);
     const photoLink=photoCity?'<a href="/gallery.html?city='+encodeURIComponent(photoCity)+localeQuery+'">'+L.photos+'</a> · ':'';
     const place=a.sharedId?(joint?L.jointPlace:L.onlinePlace):(a.place||'');
-    return '<article class="record '+type+'" data-type="'+type+'" data-search="'+esc((name+' '+(a.place||'')).toLocaleLowerCase('tr-TR'))+'" data-order="'+i+'"><div class="record-head"><h3>'+esc(name)+(joint?' · '+L.joint:'')+'</h3><span class="tag">'+L[type]+'</span></div><p>'+esc(a.when?dateFmt.format(a.when):a.date)+(place?' · '+esc(place):'')+'</p><div class="people">'+fmt.format(a.participants)+' '+L.people+'</div><p class="record-media-links">'+photoLink+'<a href="'+gallery+'&amp;view=poster'+localeQuery+'">'+L.poster+'</a></p></article>';
+    return '<article class="record '+type+'" data-type="'+type+'" data-search="'+esc((name+' '+(a.place||'')).toLocaleLowerCase('tr-TR'))+'" data-order="'+i+'"><div class="record-head"><h3>'+esc(name)+(joint?' · '+L.joint:'')+'</h3><span class="tag">'+L[type]+'</span></div><p>'+esc(a.when?dateFmt.format(a.when):a.date)+(place?' · '+esc(place):'')+'</p><div class="people">'+fmt.format(a.participants)+' '+L.people+'</div><p class="record-media-links">'+photoLink+posterLinks+'</p></article>';
   }).join('');
   const count=doc.getElementById('educationResultCount');
   if(count)count.textContent=L.shown(records.length);

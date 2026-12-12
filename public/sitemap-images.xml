@@ -362,4 +362,32 @@
     <loc>https://enetcomproject.com/de/ratgeber/risikosprache-umweltmeldungen/</loc>
     <image:image><image:loc>https://enetcomproject.com/assets/cevre-haberi-manset-karsilastirma.png</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://enetcomproject.com/gallery.html?city=Bolu</loc>
+    <image:image><image:loc>https://enetcomproject.com/bolu/afis.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/gallery.html?city=Giresun</loc>
+    <image:image><image:loc>https://enetcomproject.com/giresun/afis.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/gallery.html?city=Kilis</loc>
+    <image:image><image:loc>https://enetcomproject.com/kilis/afis.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/gallery.html?city=Kocaeli</loc>
+    <image:image><image:loc>https://enetcomproject.com/kocaeli/gorsel01.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/kocaeli/gorsel02.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/kocaeli/gorsel03.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/kocaeli/gorsel04.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/kocaeli/gorsel05.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/kocaeli/afis.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/gallery.html?city=Tekirda%C4%9F</loc>
+    <image:image><image:loc>https://enetcomproject.com/tekirdag/gorsel01.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/tekirdag/gorsel02.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/tekirdag/gorsel03.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/tekirdag/afis01.jpg</image:loc></image:image>
+  </url>
 </urlset>

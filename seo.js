@@ -236,7 +236,18 @@ export function installSeo(app,dir){
   }
   if(req.path==='/'&&educationSummary){
     // Render the same province totals before JS, for search engines and slow connections.
-    const {face,online}=educationSummary;
+    const {total,face,online}=educationSummary;
+    const counts={
+      heroTrainingCount:total.sessions,heroParticipantCount:total.participants,
+      impactTotalParticipants:total.participants,impactActivityCount:total.sessions,
+      impactProvinceCount:total.provinces,impactFaceActivityCount:face.sessions,
+      impactOnlineActivityCount:online.sessions,mapFaceCount:face.sessions,
+      mapOnlineCount:online.sessions,mapParticipantCount:total.participants
+    };
+    const countPattern=new RegExp('(<b\\b[^>]*\\bid="(' + Object.keys(counts).join('|') + ')"[^>]*>)[^<]*(</b>)','g');
+    html=html.replace(countPattern,(_,open,id,close)=>open+counts[id].toLocaleString('tr-TR')+close);
+    const impactOnline={tr:`Çevrimiçi (${online.provinces} il)`,en:`Online (${online.provinces} provinces)`,de:`Online (${online.provinces} Provinzen)`}[lang];
+    html=html.replace(/(<b\b[^>]*\bid="impactOnlineActivityCount"[^>]*>[^<]*<\/b>\s*<span[^>]*>)[^<]*(<\/span>)/,(_,a,b)=>a+esc(impactOnline)+b);
     const labels={
       tr:[`Yüz yüze eğitim (${face.provinces} il)`,`Çevrimiçi eğitim (${online.provinces} il)`],
       en:[`Face-to-face training (${face.provinces} provinces)`,`Online training (${online.provinces} provinces)`],

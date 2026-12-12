@@ -1148,6 +1148,7 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
+["2026-12-12", "Bolu, Giresun ve Kilis ortak çevrimiçi eğitimi", "12 Aralık eğitimine Bolu’dan 17, Giresun’dan 15 ve Kilis’ten 29 kişi katıldı. 61 katılım tek oturum olarak kaydedildi; üç ilin Program Akışı JPG afişi ve site haritası güncellendi."],
 ["2026-12-11", "Yeşil Rehber: Çevre haberlerinde risk dili", "MGM’nin 2026 su yılı verileriyle manşette karşılaştırma dönemi, coğrafi ölçek ve kuraklık iddialarını ayıran 10 dakikalık sınıf etkinliği üç dilde yayımlandı. Rehber arşivleri, ilgili yazı bağlantıları ve site haritaları güncellendi."],
 ["2026-12-07","28 Kasım ortak çevrimiçi eğitim görseli","Amasya, Artvin, Kastamonu, Kırıkkale ve Nevşehir için eğitim görseli il galerilerine ayrı ayrı eklendi. Mevcut program afişleri ve katılımcı kayıtları korundu."],
 ["2026-12-07","21 Kasım ortak çevrimiçi eğitim görseli","Batman, Çanakkale, Düzce ve Yalova için aynı eğitim görseli ayrı il galerilerine eklendi. Program afişleri, oturum kaydı ve katılımcı sayıları korundu."],
@@ -1271,6 +1272,7 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
+["2026-12-12", "Joint online training for Bolu, Giresun and Kilis", "The 12 December session brought together 17 attendees from Bolu, 15 from Giresun and 29 from Kilis. One session accounts for all 61 attendees; the three programme posters and sitemap were updated."],
 ["2026-12-11", "Green Guide: Risk language in environmental headlines", "A 10-minute classroom exercise using MGM’s 2026 water-year data to distinguish baselines, geographic scale and drought claims was published in three languages. Guide archives, related links and sitemaps were updated."],
 ["2026-12-07","28 November joint online training image","The training image was added separately to the Amasya, Artvin, Kastamonu, Kırıkkale and Nevşehir galleries. Existing programme posters and attendance records were unchanged."],
 ["2026-12-07","21 November joint online training image","The same training image was added to the individual Batman, Çanakkale, Düzce and Yalova galleries. Programme posters, the session record and attendance figures were unchanged."],

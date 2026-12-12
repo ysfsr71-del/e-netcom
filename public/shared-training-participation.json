@@ -105,6 +105,17 @@
         "Kars": 37,
         "Tokat": 34
       }
+    },
+    {
+      "id": "bolu-giresun-kilis-2026-12-12",
+      "date": "2026-12-12",
+      "mode": "Çevrimiçi",
+      "total": 61,
+      "provinces": {
+        "Bolu": 17,
+        "Giresun": 15,
+        "Kilis": 29
+      }
     }
   ]
 }
