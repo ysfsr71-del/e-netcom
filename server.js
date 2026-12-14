@@ -1148,6 +1148,7 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
+["2026-12-14","Yeşil Rehber konu sayacı","Konu sayısı artık her dilin kendi arşivindeki yayımlanmış yazı kartlarından hesaplanıyor: Türkçe 84, İngilizce 75, Almanca 75."],
 ["2026-12-14","Bolu, Giresun ve Kilis: Sahadan Kareler","12 Aralık ortak çevrimiçi eğitiminden bir kare üç il galerisine ayrı ayrı eklendi. Program afişleri ve katılım kayıtları değişmedi."],
 ["2026-12-12", "Bolu, Giresun ve Kilis ortak çevrimiçi eğitimi", "12 Aralık eğitimine Bolu’dan 17, Giresun’dan 15 ve Kilis’ten 29 kişi katıldı. 61 katılım tek oturum olarak kaydedildi; üç ilin Program Akışı JPG afişi ve site haritası güncellendi."],
 ["2026-12-11", "Yeşil Rehber: Çevre haberlerinde risk dili", "MGM’nin 2026 su yılı verileriyle manşette karşılaştırma dönemi, coğrafi ölçek ve kuraklık iddialarını ayıran 10 dakikalık sınıf etkinliği üç dilde yayımlandı. Rehber arşivleri, ilgili yazı bağlantıları ve site haritaları güncellendi."],
@@ -1273,6 +1274,7 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
+["2026-12-14","Green Guide article counts","The count now comes from each language archive’s published story cards: 84 in Turkish, 75 in English and 75 in German."],
 ["2026-12-14","Bolu, Giresun and Kilis: Field photos","An image from the joint online training on 12 December was added to each province gallery. Programme posters and attendance records were unchanged."],
 ["2026-12-12", "Joint online training for Bolu, Giresun and Kilis", "The 12 December session brought together 17 attendees from Bolu, 15 from Giresun and 29 from Kilis. One session accounts for all 61 attendees; the three programme posters and sitemap were updated."],
 ["2026-12-11", "Green Guide: Risk language in environmental headlines", "A 10-minute classroom exercise using MGM’s 2026 water-year data to distinguish baselines, geographic scale and drought claims was published in three languages. Guide archives, related links and sitemaps were updated."],
