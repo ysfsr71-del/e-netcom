@@ -365,14 +365,17 @@
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Bolu</loc>
     <image:image><image:loc>https://enetcomproject.com/bolu/afis.jpg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/bolu/gorsel01.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Giresun</loc>
     <image:image><image:loc>https://enetcomproject.com/giresun/afis.jpg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/giresun/gorsel01.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Kilis</loc>
     <image:image><image:loc>https://enetcomproject.com/kilis/afis.jpg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/kilis/gorsel01.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://enetcomproject.com/gallery.html?city=Kocaeli</loc>
