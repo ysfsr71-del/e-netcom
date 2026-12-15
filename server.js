@@ -1148,7 +1148,7 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
-["2026-12-15","Viyana Üniversitesi WP3 araştırma özeti","Dört atölyenin kısa bulgu özeti Proje Çıktıları’na Türkçe, İngilizce ve Almanca eklendi. Ana sayfadaki WP3 kartı doğrudan özete gider."],
+["2026-12-15","Viyana Üniversitesi WP3 araştırma özeti","Dört atölyenin kısa bulgu özeti Proje Çıktıları’na Türkçe, İngilizce ve Almanca eklendi. Ana sayfadaki WP3 kartı doğrudan özete gider. Özet; atölye konularını, anket bulgularını ve öğrencilerin iletişim formatı tercihlerini içerir."],
 ["2026-12-14","Yeşil Rehber üç dilde 84 yazı","Dokuz yazının İngilizce ve Almanca çevirileri, etkinlikleri ve kaynaklarıyla yayımlandı. Dil bağlantıları, altı şemanın sürümleri ve site haritaları güncellendi."],
 ["2026-12-14","Yeşil Rehber konu sayacı","Konu sayısı artık her dilin kendi arşivindeki yayımlanmış yazı kartlarından hesaplanıyor: Türkçe 84, İngilizce 75, Almanca 75."],
 ["2026-12-14","Bolu, Giresun ve Kilis: Sahadan Kareler","12 Aralık ortak çevrimiçi eğitiminden bir kare üç il galerisine ayrı ayrı eklendi. Program afişleri ve katılım kayıtları değişmedi."],
@@ -1276,7 +1276,7 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
-["2026-12-15","University of Vienna WP3 research summary","A short summary of the four workshops was added to Project Outputs in Turkish, English and German, with a direct link from WP3 on the homepage."],
+["2026-12-15","University of Vienna WP3 research summary","A short summary of the four workshops was added to Project Outputs in Turkish, English and German, with a direct link from WP3 on the homepage. The summary covers workshop topics, survey findings and students’ preferred communication formats."],
 ["2026-12-14","84 Green Guide articles in each language","English and German translations of nine articles were published with activities and sources. Language links, six localised diagrams and sitemaps were updated."],
 ["2026-12-14","Green Guide article counts","The count now comes from each language archive’s published story cards: 84 in Turkish, 75 in English and 75 in German."],
 ["2026-12-14","Bolu, Giresun and Kilis: Field photos","An image from the joint online training on 12 December was added to each province gallery. Programme posters and attendance records were unchanged."],
