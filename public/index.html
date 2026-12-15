@@ -1842,7 +1842,7 @@ footer .footer-page-nav a{display:inline-block;margin:0;color:#d7f2e7;font-size:
         <div class="impact-v2-kpi impact-v2-kpi-featured"><b id="impactTotalParticipants">3.199</b><span>Toplam eğitim katılımcısı</span></div>
         <div class="impact-v2-kpi"><b id="impactActivityCount">47</b><span>Gerçekleşen eğitim kaydı</span></div>
         <div class="impact-v2-kpi"><b id="impactProvinceCount">73</b><span>Eğitim gerçekleştirilen il</span></div>
-        <div class="impact-v2-kpi"><b>2.449</b><span>e-Merkez kaynağı</span></div>
+        <div class="impact-v2-kpi"><b id="impactResourceCount">2.449</b><span>e-Merkez kaynağı</span></div>
       </div>
       <div class="impact-v2-split">
         <div>
@@ -1978,7 +1978,7 @@ footer .footer-page-nav a{display:inline-block;margin:0;color:#d7f2e7;font-size:
 
 <section class="section alt international" id="uluslararasi"><div class="wrap"><div class="wp-return-wrap"><a class="wp-return" data-wp-return href="#faaliyetler" data-clear-wp="1">← Çalışma Paketlerine Dön</a></div>
 <div class="section-head"><div><div class="eyebrow" style="color:var(--green)">ULUSLARARASI BULUŞMALAR</div><h2>Avrupa'da ortak öğrenme.</h2></div>
-<p>e-NetCoM'nin uluslararası workshopları, proje ortaklarıyla bilgi paylaşımını ve gençlerin Avrupa boyutundaki öğrenme deneyimini görünür kılar. <a href="/uluslararasi.html" style="font-weight:800;color:var(--green)">Tüm uluslararası faaliyetleri görüntüleyin →</a></p></div>
+<p><span class="intl-section-description">e-NetCoM'nin uluslararası workshopları, proje ortaklarıyla bilgi paylaşımını ve gençlerin Avrupa boyutundaki öğrenme deneyimini görünür kılar.</span> <a href="/uluslararasi.html" style="font-weight:800;color:var(--green)">Tüm uluslararası faaliyetleri görüntüleyin →</a></p></div>
 <div class="international-grid">
 <article class="international-card vienna-card">
 <div class="cover">
@@ -2301,7 +2301,7 @@ function updateComputedStats(lang){
   const provinceCount=new Set([...completed.map(x=>x.city),...additionalActivities.filter(x=>x[7]==='completed').map(x=>x[1])]).size;
   const faceProvinceCount=new Set([...face.map(x=>x.city),...additionalActivities.filter(x=>x[7]==='completed'&&x[3]==='Yüz yüze').map(x=>x[1])]).size;
   const onlineProvinceCount=new Set([...online.map(x=>x.city),...additionalActivities.filter(x=>x[7]==='completed'&&x[3]==='Çevrimiçi').map(x=>x[1])]).size;
-  const fmt=n=>Number(n).toLocaleString('tr-TR');
+  const fmt=n=>Number(n).toLocaleString(({en:'en-GB',de:'de-DE',tr:'tr-TR'})[lang]||'tr-TR');
   const set=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=val;};
   // Harita kartları: oturum sayısı ve kapsanan benzersiz il sayısı birlikte, güncel veriden hesaplanır.
   set('mapFaceCount',face.length);
@@ -2310,6 +2310,8 @@ function updateComputedStats(lang){
   const onlineMapLabel=document.querySelector('.map-summary-card [data-map-label="online"]');
   if(faceMapLabel) faceMapLabel.textContent=lang==='en'?`In-person trainings (${faceProvinceCount} provinces)`:lang==='de'?`Präsenzschulungen (${faceProvinceCount} Provinzen)`:`Yüz yüze eğitim (${faceProvinceCount} il)`;
   if(onlineMapLabel) onlineMapLabel.textContent=lang==='en'?`Online trainings (${onlineProvinceCount} provinces)`:lang==='de'?`Online-Schulungen (${onlineProvinceCount} Provinzen)`:`Çevrimiçi eğitim (${onlineProvinceCount} il)`;
+  const resourceCount=document.getElementById('impactResourceCount');
+  if(resourceCount)resourceCount.textContent=fmt(Number(resourceCount.textContent.replace(/[^0-9]/g,'')));
   set('heroTrainingCount',completed.length);
   set('heroParticipantCount',fmt(totalParticipants));
   set('impactFaceParticipants',fmt(faceParticipants));
@@ -2397,7 +2399,8 @@ function updateMapLabels(lang){
  const search=document.getElementById('citySearch');if(search)search.placeholder=L.search;
  const fc=document.getElementById('mapFaceCount');if(fc)fc.textContent=trainingData.filter(x=>x[2]==='Yüz yüze').length;
  const oc=document.getElementById('mapOnlineCount');if(oc)oc.textContent=trainingData.filter(x=>x[2]==='Çevrimiçi').length;
- const pc=document.getElementById('mapParticipantCount');if(pc)pc.textContent=activitiesForStats().filter(x=>x.status==='completed').reduce((n,x)=>n+Number(x.participants||0),0).toLocaleString('tr-TR');
+ const pc=document.getElementById('mapParticipantCount');if(pc)pc.textContent=activitiesForStats().filter(x=>x.status==='completed').reduce((n,x)=>n+Number(x.participants||0),0).toLocaleString(lang);
+ const svg=mapSvg();if(svg)svg.setAttribute('aria-label',({tr:'Türkiye 81 il eğitim ağı',en:'Türkiye training network across 81 provinces',de:'Schulungsnetzwerk in 81 Provinzen der Türkei'})[lang]);
  document.querySelectorAll('.city-btn').forEach(b=>{const c=b.dataset.city;b.textContent=c+(completedActivities(c).length?' • '+(lang==='de'?'Aktivität':lang==='en'?'activity':'faaliyet'):'' )});
 }
 function sharedTrainingMedia(city){
@@ -2422,7 +2425,7 @@ function cityInfo(city){
  const a=activitiesFor(city), completed=completedActivities(city);
  document.getElementById('cityTitle').textContent=city;
  if(a.length){
-   const items=a.map(x=>{const isPeerTraining=x.type==='Akran Destekli Eğitim Programı';const displayType=isPeerTraining?L.training:x.type;const displayTitle=isPeerTraining?L.training:x.title;const linked=x.sharedId?additionalActivities.filter(y=>y[8]===x.sharedId&&y[7]==='completed'):[];const sharedCount=new Set(linked.map(y=>y[1])).size;const sharedTotal=linked.reduce((n,y)=>n+Number(y[6]||0),0);const countLabel=x.sharedId&&sharedCount>1?(document.documentElement.dataset.lang==='en'?'this province; shared session ('+sharedCount+' provinces): '+sharedTotal:document.documentElement.dataset.lang==='de'?'diese Provinz; gemeinsame Sitzung ('+sharedCount+' Provinzen): '+sharedTotal:'bu il; '+sharedCount+' ilin ortak oturumu toplamı: '+sharedTotal):'';return `<div class="map-activity-card"><div class="pill-row"><span class="tag">${esc(displayType)}</span><span class="tag">${esc(x.mode==='Yüz yüze'?L.faceShort:x.mode==='Çevrimiçi'?L.onlineShort:x.mode)}</span><span class="tag">${x.status==='completed'?esc(L.completed):esc(L.planned)}</span></div><div class="info-row"><span>${esc(mapActivityDate(x.date,lang))}</span><b>${x.participants?esc(String(x.participants))+' '+esc(L.person)+(countLabel?' · '+esc(countLabel):''):'—'}</b></div><div class="info-row"><span>${esc(L.activity)}</span><b>${esc(displayTitle)}</b></div><div class="info-row"><span>${esc(L.location)}</span><b>${esc(x.org)}</b></div></div>`}).join('');
+   const items=a.map(x=>{const isPeerTraining=/^Akran Destekli (?:Dijital )?Eğitim Programı$/.test(x.type);const localized=(tr,en,de)=>({tr,en,de})[lang]||tr;const displayType=isPeerTraining?(x.type.includes('Dijital')?localized(x.type,'Peer-supported digital education programme','Peer-gestütztes digitales Bildungsprogramm'):L.training):x.type;const displayTitle=x.title==="e-NetCoM'un Lider Gençleri: Dünyayı Biz Kurtarıyoruz"?localized(x.title,'e-NetCoM Young Leaders: We’re Saving the World','Junge Führungskräfte von e-NetCoM: Wir retten die Welt'):x.title||displayType;const displayOrg=/^Ortak çevrimiçi eğitim$/i.test(x.org)?localized(x.org,'Joint online training','Gemeinsame Online-Schulung'):x.org;const linked=x.sharedId?additionalActivities.filter(y=>y[8]===x.sharedId&&y[7]==='completed'):[];const sharedCount=new Set(linked.map(y=>y[1])).size;const sharedTotal=linked.reduce((n,y)=>n+Number(y[6]||0),0);const countLabel=x.sharedId&&sharedCount>1?(document.documentElement.dataset.lang==='en'?'this province; shared session ('+sharedCount+' provinces): '+sharedTotal:document.documentElement.dataset.lang==='de'?'diese Provinz; gemeinsame Sitzung ('+sharedCount+' Provinzen): '+sharedTotal:'bu il; '+sharedCount+' ilin ortak oturumu toplamı: '+sharedTotal):'';return `<div class="map-activity-card"><div class="pill-row"><span class="tag">${esc(displayType)}</span><span class="tag">${esc(x.mode==='Yüz yüze'?L.faceShort:x.mode==='Çevrimiçi'?L.onlineShort:x.mode)}</span><span class="tag">${x.status==='completed'?esc(L.completed):esc(L.planned)}</span></div><div class="info-row"><span>${esc(mapActivityDate(x.date,lang))}</span><b>${x.participants?esc(String(x.participants))+' '+esc(L.person)+(countLabel?' · '+esc(countLabel):''):'—'}</b></div><div class="info-row"><span>${esc(L.activity)}</span><b>${esc(displayTitle)}</b></div><div class="info-row"><span>${esc(L.location)}</span><b>${esc(displayOrg)}</b></div></div>`}).join('');
    document.getElementById('cityInfo').innerHTML=`<div class="pill-row"><span class="tag">${completed.length} ${L.activity.toLocaleLowerCase(document.documentElement.lang==='tr'?'tr-TR':document.documentElement.lang)}</span><span class="tag">${a.length-completed.length} ${esc(L.planned.toLocaleLowerCase(document.documentElement.lang==='tr'?'tr-TR':document.documentElement.lang))}</span></div>${items}${sharedTrainingMedia(city)}${`<div class="map-event-links"><a class="btn primary map-photo-link" hidden href="/gallery.html?city=${encodeURIComponent(city)}${galleryLang}">${L.photo}</a><a class="btn ghost map-poster-link" href="/gallery.html?city=${encodeURIComponent(city)}&amp;view=poster${galleryLang}">${L.poster}</a></div>`}`;
    updateMapGalleryLink(city);
  }else{
@@ -2662,7 +2665,7 @@ const _v27ExtraTranslations={
   "E-posta gönder":["Send an email","E-Mail senden"],
   "Ortakları tanıyın":["Meet the partners","Partner kennenlernen"],
   "Konsorsiyum ve proje ağı":["Consortium and project network","Konsortium und Projektnetzwerk"]
-}; Object.assign(T,_v27ExtraTranslations); Object.assign(T,{"Proje Çıktıları":["Project Outputs","Projektergebnisse"],"Ortaklar":["Partners","Partner"],"Eğitim, yaygınlaştırma, bilgi ve dijital iletişim alanlarında oluşan ölçülebilir etki.":["Measurable impact across education, dissemination, knowledge and digital communication.","Messbare Wirkung in den Bereichen Bildung, Verbreitung, Wissen und digitale Kommunikation."],"Saha ve ağ":["Field and network","Vor Ort und Netzwerk"],"SAHA VE AĞ":["FIELD & NETWORK","VOR ORT & NETZWERK"],"Toplam eğitim katılımcısı":["Total training participants","Gesamte Schulungsteilnehmende"],"Gerçekleşen eğitim kaydı":["Completed training records","Durchgeführte Schulungsaufzeichnungen"],"Eğitim gerçekleştirilen il":["Provinces with training activities","Provinzen mit Bildungsaktivitäten"],"e-Merkez kaynağı":["e-Centre resources","e-Zentrum-Quellen"],"EĞİTİM DAĞILIMI":["TRAINING DISTRIBUTION","AUSBILDUNGSVERTEILUNG"],"Yüz yüze":["Face-to-face","Präsenz"],"Çevrimiçi":["Online","Online"],"Projenin yaygınlaştırma ve iletişim ağı Türkiye'nin tamamına uzanıyor.":["The project's dissemination and communication network extends across Türkiye.","Das Verbreitungs- und Kommunikationsnetzwerk des Projekts erstreckt sich über die gesamte Türkei."],"DİJİTAL ERİŞİM":["DIGITAL REACH","DIGITALE REICHWEITE"],"YouTube toplam görüntülenme":["Total YouTube views","YouTube-Gesamtaufrufe"],"Güncel veri bekleniyor":["Waiting for live data","Warten auf Live-Daten"],"Son kayıtlı değer: 18 Eylül 2026":["Last recorded value: 18 September 2026","Letzter erfasster Wert: 18. September 2026"],"Son kayıtlı veri":["Last recorded data","Letzte erfasste Daten"],"Son güncelleme: ":["Last updated: ","Zuletzt aktualisiert: "],"Otomatik güncelleniyor":["Auto-updating","Wird automatisch aktualisiert"],"Proje şu ana kadar":["Project so far","Projekt bisher"],"Güncel faaliyet kayıtları; yüz yüze ve çevrimiçi eğitimlerin yanı sıra Türkiye genelindeki yaygınlaştırma ağını ve dijital bilgi üretimini görünür kılıyor.":["Current activity records make the face-to-face and online training, the nationwide dissemination network and digital knowledge production visible.","Die aktuellen Aktivitätsaufzeichnungen machen Präsenz- und Online-Schulungen, das landesweite Verbreitungsnetzwerk und die digitale Wissensproduktion sichtbar."],"yüz yüze eğitim":["face-to-face trainings","Präsenzschulungen"],"çevrimiçi eğitim":["online trainings","Online-Schulungen"],"ilde faaliyet":["provinces with activities","Provinzen mit Aktivitäten"],"e-Merkez kaynağı":["e-Centre resources","e-Zentrum-Quellen"]});
+}; Object.assign(T,_v27ExtraTranslations); Object.assign(T,{"Proje Çıktıları":["Project Outputs","Projektergebnisse"],"Ortaklar":["Partners","Partner"],"Eğitim, yaygınlaştırma, bilgi ve dijital iletişim alanlarında oluşan ölçülebilir etki.":["Measurable impact across education, dissemination, knowledge and digital communication.","Messbare Wirkung in den Bereichen Bildung, Verbreitung, Wissen und digitale Kommunikation."],"Saha ve ağ":["Field and network","Vor Ort und Netzwerk"],"SAHA VE AĞ":["FIELD & NETWORK","VOR ORT & NETZWERK"],"Toplam eğitim katılımcısı":["Total training participants","Gesamte Schulungsteilnehmende"],"Gerçekleşen eğitim kaydı":["Completed training sessions","Durchgeführte Schulungen"],"Eğitim gerçekleştirilen il":["Provinces with training activities","Provinzen mit Bildungsaktivitäten"],"e-Merkez kaynağı":["e-Centre resources","e-Zentrum-Quellen"],"EĞİTİM DAĞILIMI":["TRAINING DISTRIBUTION","VERTEILUNG DER SCHULUNGEN"],"Yüz yüze":["Face-to-face","Präsenz"],"Çevrimiçi":["Online","Online"],"Projenin yaygınlaştırma ve iletişim ağı Türkiye'nin tamamına uzanıyor.":["The project's dissemination and communication network extends across Türkiye.","Das Verbreitungs- und Kommunikationsnetzwerk des Projekts erstreckt sich über die gesamte Türkei."],"DİJİTAL ERİŞİM":["DIGITAL REACH","DIGITALE REICHWEITE"],"YouTube toplam görüntülenme":["Total YouTube views","YouTube-Gesamtaufrufe"],"Güncel veri bekleniyor":["Waiting for live data","Warten auf Live-Daten"],"Son kayıtlı değer: 18 Eylül 2026":["Last recorded value: 18 September 2026","Letzter erfasster Wert: 18. September 2026"],"Son kayıtlı veri":["Last recorded data","Letzte erfasste Daten"],"Son güncelleme: ":["Last updated: ","Zuletzt aktualisiert: "],"Otomatik güncelleniyor":["Auto-updating","Wird automatisch aktualisiert"],"Proje şu ana kadar":["Project so far","Projekt bisher"],"Güncel faaliyet kayıtları; yüz yüze ve çevrimiçi eğitimlerin yanı sıra Türkiye genelindeki yaygınlaştırma ağını ve dijital bilgi üretimini görünür kılıyor.":["Current activity records make the face-to-face and online training, the nationwide dissemination network and digital knowledge production visible.","Die aktuellen Aktivitätsaufzeichnungen machen Präsenz- und Online-Schulungen, das landesweite Verbreitungsnetzwerk und die digitale Wissensproduktion sichtbar."],"yüz yüze eğitim":["face-to-face trainings","Präsenzschulungen"],"çevrimiçi eğitim":["online trainings","Online-Schulungen"],"ilde faaliyet":["provinces with activities","Provinzen mit Aktivitäten"],"e-Merkez kaynağı":["e-Centre resources","e-Zentrum-Quellen"]});
 
   // Keep the homepage's public-facing copy in the same dictionary used by both
   // the language switch and scripts/prerender.mjs, so crawlers see the same page.
@@ -2719,6 +2722,136 @@ const _v27ExtraTranslations={
     "🤝 Yaygınlaştırma":["🤝 Outreach","🤝 Öffentlichkeitsarbeit"]
   });
 
+  Object.assign(T,{
+  "Daha fazla bilgi": [
+    "Learn more",
+    "Mehr erfahren"
+  ],
+  "Proje ortağı": [
+    "Project partner",
+    "Projektpartner"
+  ],
+  "RESMÎ İLETİŞİM": [
+    "OFFICIAL CONTACT",
+    "OFFIZIELLER KONTAKT"
+  ],
+  "E-POSTA": [
+    "EMAIL",
+    "E-MAIL"
+  ],
+  "TELEFON": [
+    "PHONE",
+    "TELEFON"
+  ],
+  "DİĞER TELEFON": [
+    "ALTERNATIVE PHONE",
+    "WEITERE TELEFONNUMMER"
+  ],
+  "Proje koordinasyonu · RTÜK, Ankara": [
+    "Project coordination · RTÜK, Ankara",
+    "Projektkoordination · RTÜK, Ankara"
+  ],
+  "Projenin gelişim aşamaları": [
+    "Project milestones",
+    "Meilensteine des Projekts"
+  ],
+  "36 aylık yolculuk": [
+    "A 36-month journey",
+    "Ein Projekt über 36 Monate"
+  ],
+  "1 Aralık 2024 – 30 Kasım 2027": [
+    "1 December 2024 – 30 November 2027",
+    "1. Dezember 2024 – 30. November 2027"
+  ],
+  "Uygulama": [
+    "Implementation",
+    "Umsetzung"
+  ],
+  "Yaygınlaştırma": [
+    "Dissemination",
+    "Verbreitung"
+  ],
+  "SNSPA Workshop · Bükreş": [
+    "SNSPA Workshop · Bucharest",
+    "SNSPA-Workshop · Bukarest"
+  ],
+  "Veritabanını ayrı sayfada aç →": [
+    "Open the database →",
+    "Datenbank öffnen →"
+  ],
+  "Tüm uluslararası faaliyetleri görüntüleyin →": [
+    "View all international activities →",
+    "Alle internationalen Aktivitäten ansehen →"
+  ],
+  "Erasmus+ ve proje ortakları": [
+    "Erasmus+ and project partners",
+    "Erasmus+ und Projektpartner"
+  ],
+  "Erasmus+ resmi web sitesi": [
+    "Official Erasmus+ website",
+    "Offizielle Website von Erasmus+"
+  ],
+  "Türkiye Ulusal Ajansı resmi web sitesi": [
+    "Official website of the Turkish National Agency",
+    "Offizielle Website der türkischen Nationalagentur"
+  ],
+  "e-NetCoM proje koordinasyonuna e-posta gönder": [
+    "Email the e-NetCoM project coordinators",
+    "E-Mail an die e-NetCoM-Projektkoordination senden"
+  ],
+  "E-posta gönder": [
+    "Send an email",
+    "E-Mail senden"
+  ],
+  "e-NetCoM X hesabı": [
+    "e-NetCoM profile on X",
+    "e-NetCoM-Profil auf X"
+  ],
+  "University of Vienna'da e-NetCoM workshopu": [
+    "e-NetCoM workshop at the University of Vienna",
+    "e-NetCoM-Workshop an der Universität Wien"
+  ],
+  "RTÜK resmî internet sitesini aç": [
+    "Open the official website of RTÜK",
+    "Offizielle Website öffnen: RTÜK"
+  ],
+  "RTÜK logosu": [
+    "RTÜK logo",
+    "Logo: RTÜK"
+  ],
+  "TÜGVA resmî internet sitesini aç": [
+    "Open the official website of TÜGVA",
+    "Offizielle Website öffnen: TÜGVA"
+  ],
+  "TÜGVA logosu": [
+    "TÜGVA logo",
+    "Logo: TÜGVA"
+  ],
+  "Erciyes Üniversitesi resmî internet sitesini aç": [
+    "Open the official website of Erciyes University",
+    "Offizielle Website öffnen: Erciyes-Universität"
+  ],
+  "Erciyes Üniversitesi logosu": [
+    "Erciyes University logo",
+    "Logo: Erciyes-Universität"
+  ],
+  "Universität Wien resmî internet sitesini aç": [
+    "Open the official website of University of Vienna",
+    "Offizielle Website öffnen: Universität Wien"
+  ],
+  "Universität Wien logosu": [
+    "University of Vienna logo",
+    "Logo: Universität Wien"
+  ],
+  "SNSPA resmî internet sitesini aç": [
+    "Open the official website of SNSPA",
+    "Offizielle Website öffnen: SNSPA"
+  ],
+  "SNSPA logosu": [
+    "SNSPA logo",
+    "Logo: SNSPA"
+  ]
+});
   const langNames={tr:'Türkçe',en:'English',de:'Deutsch'};
   const originals=new WeakMap();
   const key=v=>String(v).replace(/\s+/g,' ').trim();
@@ -2726,7 +2859,7 @@ const _v27ExtraTranslations={
   const translate=(raw,lang)=>{
     if(lang==='tr') return raw;
     const k=key(raw);
-    if(T[k]) return T[k][lang==='en'?0:1];
+    if(Object.hasOwn(T,k)) return raw.replace(/\S[\s\S]*\S|\S/,T[k][lang==='en'?0:1]);
     let out=raw;
     const reps=lang==='en'?[
       [/\bYüz yüze\b/g,'Face-to-face'],[/\bÇevrimiçi\b/g,'Online'],[/\bkatılımcı\b/g,'participants'],[/\bkişi\b/g,'people'],[/\bİl ara…/g,'Search province…'],[/\bGerçekleşen\b/g,'Completed']
@@ -2737,13 +2870,13 @@ const _v27ExtraTranslations={
     const skip=new Set(['SCRIPT','STYLE','NOSCRIPT']);
     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){return skip.has(n.parentElement?.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
     while(w.nextNode()){const n=w.currentNode;if(!originals.has(n))originals.set(n,window.__enetcomOriginalText?.get(n)||n.nodeValue);}
-    root.querySelectorAll('input[placeholder],textarea[placeholder], [aria-label]').forEach(el=>{if(!originals.has(el)) originals.set(el,{placeholder:el.getAttribute('placeholder'),aria:el.getAttribute('aria-label')});});
+    root.querySelectorAll('[placeholder],[aria-label],[alt],[title]').forEach(el=>{if(!originals.has(el)) originals.set(el,window.__enetcomOriginalAttrs?.get(el)||Object.fromEntries(['placeholder','aria-label','alt','title'].filter(a=>el.hasAttribute(a)).map(a=>[a,el.getAttribute(a)])));});
   }
   function restore(root){
     const skip=new Set(['SCRIPT','STYLE','NOSCRIPT']);
     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){return skip.has(n.parentElement?.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
     while(w.nextNode()){const n=w.currentNode;if(originals.has(n))n.nodeValue=originals.get(n);}
-    root.querySelectorAll('input[placeholder],textarea[placeholder], [aria-label]').forEach(el=>{const o=originals.get(el);if(!o)return;if(o.placeholder!==null)el.setAttribute('placeholder',o.placeholder);if(o.aria!==null)el.setAttribute('aria-label',o.aria);});
+    root.querySelectorAll('[placeholder],[aria-label],[alt],[title]').forEach(el=>{for(const [attr,val] of Object.entries(originals.get(el)||{}))el.setAttribute(attr,val);});
   }
   function translateRoot(root,lang){
     if(lang==='tr')return;
@@ -2752,7 +2885,7 @@ const _v27ExtraTranslations={
     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){return skip.has(n.parentElement?.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
     const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
     nodes.forEach(n=>{const original=originals.get(n);if(original!==undefined)n.nodeValue=translate(original,lang);});
-    root.querySelectorAll('input[placeholder],textarea[placeholder], [aria-label]').forEach(el=>{const o=originals.get(el);if(!o)return;const attr=el.hasAttribute('placeholder')?'placeholder':'aria-label';const val=attr==='placeholder'?o.placeholder:o.aria;if(val!==null&&val!==undefined)el.setAttribute(attr,translate(val,lang));});
+    root.querySelectorAll('[placeholder],[aria-label],[alt],[title]').forEach(el=>{for(const [attr,val] of Object.entries(originals.get(el)||{}))el.setAttribute(attr,translate(val,lang));});
   }
   function applyPracticeTranslations(lang){
     if(typeof renderBestPractices==='function') renderBestPractices(document.querySelector('.best-filter.active')?.dataset.best||'all');
@@ -2802,8 +2935,8 @@ const _v27ExtraTranslations={
     // Explicitly translate sections whose labels are rendered/updated independently.
     const E={
       tr:{map:'81 İL · EĞİTİM AĞI',total:'Toplam eğitim katılımcısı',records:'Gerçekleşen eğitim kaydı',provinces:'Eğitim gerçekleştirilen il',resources:'e-Merkez kaynağı',distribution:'EĞİTİM DAĞILIMI',network:'81 il ağı',networkDesc:"Projenin yaygınlaştırma ve iletişim ağı Türkiye'nin tamamına uzanıyor.",field:'Sahadan kareler',fieldDesc:'81 il faaliyetlerinden fotoğraflar',intl:'Uluslararası buluşmalar',intlDesc:'Viyana ve Bükreş'},
-      en:{"e-NetCoM'un çıktılarını tek merkezde keşfedin.":"Discover e-NetCoM outputs in one place.","Dijital iletişimden eğitim çalışmalarına, bilgi kaynaklarından uluslararası materyallere kadar e-NetCoM proje çıktılarına ulaşın.":"Access e-NetCoM outputs from digital communication and training to knowledge resources and international materials.","e-NetCoM · ÇIKTI MERKEZİ":"e-NetCoM · OUTPUTS CENTRE","İçerikler, materyaller ve bilgi kaynakları tek bir arşivde.":"Content, materials and knowledge resources in one archive.","Dijital kampanyaları, eğitim çıktılarını, e-Merkez kaynaklarını, uluslararası materyalleri ve yaygınlaştırma çalışmalarını inceleyin.":"Explore digital campaigns, training outputs, e-Centre resources, international materials and dissemination work.","📣 Dijital İletişim":"📣 Digital Communication","🎓 Eğitim":"🎓 Training","📚 Bilgi ve Kaynak":"📚 Knowledge & Resources","🌍 Uluslararası":"🌍 International","🤝 Yaygınlaştırma":"🤝 Dissemination","Tüm proje çıktılarını keşfet →":"Explore all project outputs →",map:'81 PROVINCES · EDUCATION NETWORK',total:'Total training participants',records:'Completed training records',provinces:'Provinces with training activities',resources:'e-Centre resources',distribution:'TRAINING DISTRIBUTION',network:'81-province network',networkDesc:"The project's dissemination and communication network extends across Türkiye.",field:'Field photos',fieldDesc:'Photos from activities across 81 provinces',intl:'International gatherings',intlDesc:'Vienna and Bucharest'},
-      de:{"e-NetCoM'un çıktılarını tek merkezde keşfedin.":"Entdecken Sie die e-NetCoM-Ergebnisse an einem Ort.","Dijital iletişimden eğitim çalışmalarına, bilgi kaynaklarından uluslararası materyallere kadar e-NetCoM proje çıktılarına ulaşın.":"Entdecken Sie e-NetCoM-Ergebnisse von digitaler Kommunikation und Bildung bis zu Wissensressourcen und internationalen Materialien.","e-NetCoM · ÇIKTI MERKEZİ":"e-NetCoM · ERGEBNISZENTRUM","İçerikler, materyaller ve bilgi kaynakları tek bir arşivde.":"Inhalte, Materialien und Wissensressourcen in einem Archiv.","Dijital kampanyaları, eğitim çıktılarını, e-Merkez kaynaklarını, uluslararası materyalleri ve yaygınlaştırma çalışmalarını inceleyin.":"Entdecken Sie digitale Kampagnen, Bildungsergebnisse, e-Zentrum-Ressourcen, internationale Materialien und Verbreitungsarbeit.","📣 Dijital İletişim":"📣 Digitale Kommunikation","🎓 Eğitim":"🎓 Bildung","📚 Bilgi ve Kaynak":"📚 Wissen & Ressourcen","🌍 Uluslararası":"🌍 International","🤝 Yaygınlaştırma":"🤝 Verbreitung","Tüm proje çıktılarını keşfet →":"Alle Projektergebnisse entdecken →",map:'81 PROVINZEN · BILDUNGSNETZWERK',total:'Gesamte Schulungsteilnehmende',records:'Durchgeführte Schulungsaufzeichnungen',provinces:'Provinzen mit Bildungsaktivitäten',resources:'e-Zentrum-Quellen',distribution:'AUSBILDUNGSVERTEILUNG',network:'Netzwerk in 81 Provinzen',networkDesc:'Das Verbreitungs- und Kommunikationsnetzwerk des Projekts erstreckt sich über die gesamte Türkei.',field:'Fotos von Aktivitäten',fieldDesc:'Fotos aus Aktivitäten in 81 Provinzen',intl:'Internationale Begegnungen',intlDesc:'Wien und Bukarest'}
+      en:{"e-NetCoM'un çıktılarını tek merkezde keşfedin.":"Discover e-NetCoM outputs in one place.","Dijital iletişimden eğitim çalışmalarına, bilgi kaynaklarından uluslararası materyallere kadar e-NetCoM proje çıktılarına ulaşın.":"Access e-NetCoM outputs from digital communication and training to knowledge resources and international materials.","e-NetCoM · ÇIKTI MERKEZİ":"e-NetCoM · OUTPUTS CENTRE","İçerikler, materyaller ve bilgi kaynakları tek bir arşivde.":"Content, materials and knowledge resources in one archive.","Dijital kampanyaları, eğitim çıktılarını, e-Merkez kaynaklarını, uluslararası materyalleri ve yaygınlaştırma çalışmalarını inceleyin.":"Explore digital campaigns, training outputs, e-Centre resources, international materials and dissemination work.","📣 Dijital İletişim":"📣 Digital Communication","🎓 Eğitim":"🎓 Training","📚 Bilgi ve Kaynak":"📚 Knowledge & Resources","🌍 Uluslararası":"🌍 International","🤝 Yaygınlaştırma":"🤝 Dissemination","Tüm proje çıktılarını keşfet →":"Explore all project outputs →",map:'81 PROVINCES · EDUCATION NETWORK',total:'Total training participants',records:'Completed training sessions',provinces:'Provinces with training activities',resources:'e-Centre resources',distribution:'TRAINING DISTRIBUTION',network:'81-province network',networkDesc:"The project's dissemination and communication network extends across Türkiye.",field:'Field photos',fieldDesc:'Photos from activities across 81 provinces',intl:'International gatherings',intlDesc:'Vienna and Bucharest'},
+      de:{"e-NetCoM'un çıktılarını tek merkezde keşfedin.":"Entdecken Sie die e-NetCoM-Ergebnisse an einem Ort.","Dijital iletişimden eğitim çalışmalarına, bilgi kaynaklarından uluslararası materyallere kadar e-NetCoM proje çıktılarına ulaşın.":"Entdecken Sie e-NetCoM-Ergebnisse von digitaler Kommunikation und Bildung bis zu Wissensressourcen und internationalen Materialien.","e-NetCoM · ÇIKTI MERKEZİ":"e-NetCoM · ERGEBNISZENTRUM","İçerikler, materyaller ve bilgi kaynakları tek bir arşivde.":"Inhalte, Materialien und Wissensressourcen in einem Archiv.","Dijital kampanyaları, eğitim çıktılarını, e-Merkez kaynaklarını, uluslararası materyalleri ve yaygınlaştırma çalışmalarını inceleyin.":"Entdecken Sie digitale Kampagnen, Bildungsergebnisse, e-Zentrum-Ressourcen, internationale Materialien und Verbreitungsarbeit.","📣 Dijital İletişim":"📣 Digitale Kommunikation","🎓 Eğitim":"🎓 Bildung","📚 Bilgi ve Kaynak":"📚 Wissen & Ressourcen","🌍 Uluslararası":"🌍 International","🤝 Yaygınlaştırma":"🤝 Verbreitung","Tüm proje çıktılarını keşfet →":"Alle Projektergebnisse entdecken →",map:'81 PROVINZEN · BILDUNGSNETZWERK',total:'Gesamte Schulungsteilnehmende',records:'Durchgeführte Schulungen',provinces:'Provinzen mit Bildungsaktivitäten',resources:'e-Zentrum-Quellen',distribution:'VERTEILUNG DER SCHULUNGEN',network:'Netzwerk in 81 Provinzen',networkDesc:'Das Verbreitungs- und Kommunikationsnetzwerk des Projekts erstreckt sich über die gesamte Türkei.',field:'Fotos von Aktivitäten',fieldDesc:'Fotos aus Aktivitäten in 81 Provinzen',intl:'Internationale Begegnungen',intlDesc:'Wien und Bukarest'}
     }[lang]||null;
     if(E){
       const set=(sel,val)=>{const el=document.querySelector(sel);if(el)el.textContent=val;};
@@ -2816,7 +2949,7 @@ const _v27ExtraTranslations={
       if(intl){
         set('#uluslararasi .section-head .eyebrow',intl.eyebrow);
         set('#uluslararasi .section-head h2',intl.title);
-        set('#uluslararasi .section-head > p',intl.desc);
+        set('#uluslararasi .section-head .intl-section-description',intl.desc);
       }
       set('#etki .impact-v2-kpi:nth-child(1) span',E.total);
       set('#etki .impact-v2-kpi:nth-child(2) span',E.records);
@@ -2975,8 +3108,8 @@ const workPackageData={
         subtitle:"Akran eğiticisi gelişimi, yüz yüze ve dijital eğitimler ile ortak stratejiler çalıştayı.",
         cards:[
           ["Akran Eğiticisi Gelişim Programı","Akran eğitimcilerinin gelişimi için gerçekleştirilen yüz yüze ve dijital (hibrit) eğitim programları."],
-          ["Akran Destekli Yüz Yüze Eğitim Programları","Türkiye'de büyükşehir belediyesi statüsündeki 30 ilde gerçekleştirilen yüz yüze eğitim programları."],
-          ["Akran Destekli Dijital Eğitim Programları","Türkiye'de büyükşehir belediyesi statüsünde olmayan 51 ilde gerçekleştirilen dijital (çevrim içi) eğitim programları."],
+          ["Akran Destekli Yüz Yüze Eğitim Programları","Türkiye'de büyükşehir belediyesi bulunan 30 ili hedefleyen yüz yüze eğitim programları."],
+          ["Akran Destekli Dijital Eğitim Programları","Türkiye'de büyükşehir belediyesi bulunmayan 51 ili hedefleyen çevrim içi eğitim programları."],
           ["Eğitim Programları ve Ölçme-Değerlendirme Eylemleri için Ortak Stratejiler Çalıştayı","30 Haziran 2026 · Viyana / Avusturya"],
           ["Viyana Üniversitesi: Akran iletişimi atölyelerinden bulgular","Dört atölye, 100 üniversite öğrencisi. Proje Çıktıları’ndaki araştırma özetine git →",null,true]
         ]
@@ -3009,8 +3142,8 @@ const workPackageData={
       WP3:{title:"Nature’s Energy - Sustainability and Green Skills Peer Educator Development and Peer-Supported Education Programme",subtitle:"Peer educator development, face-to-face and digital training, and joint strategies workshop.",
         cards:[
           ["Peer Educator Development Programme","Face-to-face and digital (hybrid) training programmes delivered to support the development of peer educators."],
-          ["Peer-Supported Face-to-Face Education Programmes","Face-to-face education programmes delivered across Türkiye’s 30 metropolitan municipality provinces."],
-          ["Peer-Supported Digital Education Programmes","Digital (online) education programmes delivered across Türkiye’s 51 provinces without metropolitan municipality status."],
+          ["Peer-Supported Face-to-Face Education Programmes","Face-to-face training programmes targeting Türkiye’s 30 provinces with metropolitan municipalities."],
+          ["Peer-Supported Digital Education Programmes","Online training programmes targeting Türkiye’s 51 provinces without metropolitan municipalities."],
           ["Joint Strategies Workshop for Education Programmes and Monitoring-Evaluation Actions","30 June 2026 · Vienna / Austria"],
           ["University of Vienna: Findings from peer communication workshops","Four workshops, 100 university students. Read the research summary in Project Outputs →",null,true]
         ]},
@@ -3031,7 +3164,7 @@ const workPackageData={
       WP2:{title:"Multi-Learning-Designs für ökologische Jugendführung",subtitle:"Multi-Learning-Instrumente, digitale Inhalte und Sensibilisierungskonzepte.",
         cards:[
           ["Interaktive Bildungs- und Sensibilisierungsvideos","Digitale Lern- und Sensibilisierungsinhalte."],
-          ["Informative öffentliche Bekanntmachungen","Informative Inhalte zu Umwelt und Nachhaltigkeit."],
+          ["Informationsspots","Informationsspots zu Umwelt und Nachhaltigkeit."],
           ["E-Zentrum für Umwelt- und Nachhaltigkeitskompetenz (e-NetCoM-Datenbank)","Digitales Ressourcenzentrum für Umwelt- und Nachhaltigkeitskompetenz."],
           ["Hashtag-Kampagnendesigns","Designs zur Unterstützung der Umweltkommunikation und digitalen Kampagnenproduktion junger Menschen."],
           ["Gipfel zu Umwelt und Klimawandel","(a) Gipfel für ökologische Nachhaltigkeit · 16.–17. April 2025|(b) Gipfel Jugend, Klimawandel und Medien · 26. März 2026","wird ergänzt"]
@@ -3039,8 +3172,8 @@ const workPackageData={
       WP3:{title:"Energie der Natur - Entwicklung von Peer-Educators für Nachhaltigkeit und grüne Kompetenzen sowie Peer-gestütztes Bildungsprogramm",subtitle:"Entwicklung von Peer-Educators sowie Präsenz- und digitale Bildungsprogramme.",
         cards:[
           ["Entwicklungsprogramm für Peer-Educators","Präsenz- und digitale (hybride) Bildungsprogramme zur Weiterentwicklung der Peer-Educators."],
-          ["Peer-gestützte Präsenzbildungsprogramme","Präsenzbildungsprogramme in den 30 türkischen Provinzen mit Großstadtgemeindestatus."],
-          ["Peer-gestützte digitale Bildungsprogramme","Digitale (Online-)Bildungsprogramme in den 51 türkischen Provinzen ohne Großstadtgemeindestatus."],
+          ["Peer-gestützte Präsenzbildungsprogramme","Präsenzschulungen für die 30 türkischen Provinzen mit Großstadtgemeinde."],
+          ["Peer-gestützte digitale Bildungsprogramme","Online-Schulungen für die 51 türkischen Provinzen ohne Großstadtgemeinde."],
           ["Workshop zu gemeinsamen Strategien für Bildungsprogramme und Monitoring-/Evaluierungsmaßnahmen","30. Juni 2026 · Wien / Österreich"],
           ["Universität Wien: Ergebnisse der Workshops zur Kommunikation unter Studierenden","Vier Workshops, 100 Studierende. Zur Zusammenfassung unter Projektergebnisse →",null,true]
         ]},
@@ -3122,10 +3255,12 @@ function renderWorkPackage(lang="tr",pkg="WP2"){
     }
 
     if(pkg==="WP3" && i===0){
+      const dateFormat=new Intl.DateTimeFormat(({en:'en-GB',de:'de-DE',tr:'tr-TR'})[lang]||'tr-TR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+      const [january,february]=[Date.UTC(2026,0,10),Date.UTC(2026,1,14)].map(date=>dateFormat.format(date));
       return `<a class="wp-card wp-card-link wp3-program-card" href="#wp3-akran-program" data-open-wp3-akran aria-label="${title}">
         <h5>${title}</h5>
         <p>${desc}</p>
-        <div class="wp3-card-meta"><span>10 Ocak 2026</span><span>14 Şubat 2026</span></div>
+        <div class="wp3-card-meta"><span>${january}</span><span>${february}</span></div>
       </a>`;
     }
 
@@ -3307,7 +3442,7 @@ function updateActionLabels(lang){
   window.__enetcomActivityCaption=activityCaption;
   function apply(lang){const outputHubCta=document.querySelector('[data-output-hub-cta]');if(outputHubCta)outputHubCta.textContent=lang==='en'?'Explore all outputs →':lang==='de'?'Alle Ergebnisse ansehen →':'Tüm çıktıları incele →';
     if(!langNames[lang])lang='tr';
-    document.documentElement.dataset.lang=lang;localStorage.setItem('enetcom_lang',lang);document.querySelectorAll('a[href^="/egitimler.html"],a[href^="/proje.html"],a[href^="/uluslararasi.html"],a[href^="/veritabani.html"]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.origin);u.searchParams.set('lang',lang);a.setAttribute('href',u.pathname+u.search+u.hash);});
+    document.documentElement.dataset.lang=lang;localStorage.setItem('enetcom_lang',lang);document.querySelectorAll('a[href^="/egitimler.html"],a[href^="/proje.html"],a[href^="/uluslararasi.html"],a[href^="/veritabani.html"],#uluslararasi a[href^="/gallery.html"]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.origin);u.searchParams.set('lang',lang);a.setAttribute('href',u.pathname+u.search+u.hash);});
     restore(document.body);setMeta(lang);translateRoot(document.body,lang);updateActionLabels(lang);updateMapLabels(lang);applyHeroTranslations(lang);applyDynamicSectionTranslations(lang);updateComputedStats(lang);renderYouTubePlaylists(lang);renderWorkPackage(lang,document.querySelector('.wp-tab.active')?.dataset.wpTab||new URLSearchParams(window.location.search).get('wp')||'WP2');updateWpReturnLinks(lang);updateEuSupport(lang);updateActivityModalsI18n(lang);if(window.updateHeaderI18n)window.updateHeaderI18n(lang);if(selectedCity)cityInfo(selectedCity);
   }
   function install(){
@@ -4463,7 +4598,7 @@ document.addEventListener('keydown', function(e){
   const endpoint='/api/youtube-stats';
   const fallback={totalViews:87375,oneMinute:11077,interactive:21696,publicSpots:6251,hashtagCampaigns:0,updatedAt:'18 Eylül 2026'};
   const $=id=>document.getElementById(id);
-  const fmt=n=>Number(n||0).toLocaleString('tr-TR');
+  const fmt=n=>Number(n||0).toLocaleString(({en:'en-GB',de:'de-DE',tr:'tr-TR'})[document.documentElement.dataset.lang]||'tr-TR');
   function setBar(id,value,max){const el=$(id);if(el)el.style.width=Math.max(4,Math.min(100,(Number(value||0)/Math.max(1,max))*100))+'%';}
   function render(d,live){
     const total=Number(d.totalViews??fallback.totalViews);

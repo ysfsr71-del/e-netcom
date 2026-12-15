@@ -25,6 +25,20 @@ export function parseDate(value) {
 }
 export function renderEducationArchive(doc,data,manifest,lang) {
   const L=language[lang]||language.tr;
+  const ui=({
+    tr:['İl ara…','Eğitim ili ara','Eğitim filtreleri'],
+    en:['Search provinces…','Search training provinces','Training filters'],
+    de:['Provinz suchen…','Schulungsprovinz suchen','Schulungsfilter']
+  })[lang]||['İl ara…','Eğitim ili ara','Eğitim filtreleri'];
+  const search=doc.getElementById('educationSearch');
+  if(search){search.placeholder=ui[0];search.setAttribute('aria-label',ui[1]);}
+  const tools=doc.querySelector('.record-tools');
+  if(tools)tools.setAttribute('aria-label',ui[2]);
+  for(const link of doc.querySelectorAll('a.brand, a.back, a[href^="/#"]')){
+    const url=new URL(link.getAttribute('href'),'https://enetcomproject.com');
+    url.searchParams.set('lang',lang);
+    link.setAttribute('href',url.pathname+url.search+url.hash);
+  }
   const localeQuery=lang==='en'||lang==='de'?'&amp;lang='+lang:'';
   const fmt=new Intl.NumberFormat(lang);
   const dateFmt=new Intl.DateTimeFormat(lang==="en"?"en-GB":lang,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});

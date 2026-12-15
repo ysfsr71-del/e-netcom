@@ -1,3 +1,4 @@
+import {resourceFacets,resourceLabel} from './public/resource-labels.mjs';
 import fs from 'fs';
 import {readEducationSummary} from './education-summary.js';
 import { injectEducationArchive } from './education-archive-ssr.js';
@@ -101,7 +102,7 @@ function databasePreview(dir,lang){
     const title=esc(item.title||'e-NetCoM');
     const author=item.author?'<strong>'+esc(item.author)+'</strong>':'';
     const description=item.description?'<p>'+esc(String(item.description).slice(0,320))+'</p>':'';
-    const tags=[item.content_type,item.topic,item.lang,item.year].filter(Boolean)
+    const tags=[...resourceFacets.map(key=>resourceLabel(key,item[key],lang)),item.year].filter(Boolean)
       .map(value=>'<span class="tag">'+esc(value)+'</span>').join('');
     const link=typeof item.url==='string' && /^https?:\/\//i.test(item.url)
       ?'<a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+sourceLabel+' ↗</a>':'';
@@ -141,12 +142,15 @@ function resourceCatalogueHtml(dir,lang,page){
     const title=esc(item.title||'e-NetCoM');
     const author=item.author?'<span>'+esc(item.author)+'</span>':'';
     const summary=item.description?'<p>'+esc(String(item.description).slice(0,350))+'</p>':'';
-    const meta=[item.content_type,item.topic,item.lang,item.year].filter(Boolean).map(esc).join(' · ');
+    const meta=[...resourceFacets.map(key=>resourceLabel(key,item[key],lang)),item.year].filter(Boolean).map(esc).join(' · ');
     const link=typeof item.url==='string'&&/^https?:\/\//i.test(item.url)
       ?'<a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+L.source+' ↗</a>':'';
     return '<article><h2>'+title+'</h2><div class="meta">'+meta+'</div>'+author+summary+link+'</article>';
   }).join('');
-  const nav='<nav aria-label="Pagination">'+(page>1?'<a href="'+esc(urlFor(page-1))+'">← '+L.previous+'</a>':'')+
+  const pagination={tr:'Sayfalama',en:'Pagination',de:'Seitennavigation'}[lang];
+  const languageLabel={tr:'Dil seçimi',en:'Choose language',de:'Sprache wählen'}[lang];
+  const switches='<nav aria-label="'+languageLabel+'">'+Object.entries({tr:'Türkçe',en:'English',de:'Deutsch'}).map(([l,name])=>'<a lang="'+l+'" href="'+esc(urlFor(page,l))+'"'+(l===lang?' aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav>';
+  const nav='<nav aria-label="'+pagination+'">'+(page>1?'<a href="'+esc(urlFor(page-1))+'">← '+L.previous+'</a>':'')+
     '<span>'+L.page+' '+page+' '+L.of+' '+totalPages+'</span>'+
     (page<totalPages?'<a href="'+esc(urlFor(page+1))+'">'+L.next+' →</a>':'')+'</nav>';
   const alternate=['tr','en','de','x-default'].map(l=>'<link rel="alternate" hreflang="'+l+'" href="'+esc(urlFor(page,l==='x-default'?'tr':l))+'">').join('');
@@ -157,7 +161,7 @@ function resourceCatalogueHtml(dir,lang,page){
     '<title>'+esc(title)+'</title><meta name="description" content="'+esc(L.intro)+'"><link rel="canonical" href="'+esc(canonical)+'">'+alternate+
     '<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,'\\u003c')+'</script>'+
     '<style>*{box-sizing:border-box}body{margin:0;background:#f5f9f6;color:#153c2f;font:16px/1.6 system-ui,Arial,sans-serif}main{max-width:1040px;margin:auto;padding:28px 20px 64px}h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.2}h2{font-size:1.15rem;line-height:1.35;margin:0 0 8px}article{background:#fff;border:1px solid #dce9df;border-radius:12px;padding:18px;margin:14px 0;overflow-wrap:anywhere}article p{margin:8px 0}a{color:#126c50}a:focus-visible{outline:3px solid #177c5e;outline-offset:3px}.meta{color:#526e60;font-size:.9rem;margin-bottom:8px}nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin:26px 0}nav a{background:#e0f2e8;padding:9px 13px;border-radius:8px}header{padding-bottom:12px;border-bottom:2px solid #dce9df}</style>'+
-    '</head><body><main><header><a href="'+esc(searchUrl)+'">← '+L.back+'</a><h1>'+L.title+'</h1><p>'+L.intro+'</p><p><strong>'+items.length.toLocaleString(lang==='tr'?'tr-TR':lang==='de'?'de-DE':'en-US')+' '+L.count+'</strong></p></header>'+
+    '</head><body><main><header><a href="'+esc(searchUrl)+'">← '+L.back+'</a>'+switches+'<h1>'+L.title+'</h1><p>'+L.intro+'</p><p><strong>'+items.length.toLocaleString(lang==='tr'?'tr-TR':lang==='de'?'de-DE':'en-US')+' '+L.count+'</strong></p></header>'+
     nav+cards+nav+'</main></body></html>';
 }
 export function installSeo(app,dir){
@@ -219,6 +223,16 @@ export function installSeo(app,dir){
    if(!galleryTraining.has(row.city))galleryTraining.set(row.city,{...row,sharedTotal:totals.get(row.sharedId)});
   }
  }catch(error){console.error('Gallery training summary:',error.message);}
+ // Keep saved programme and photo links working through the trilingual gallery.
+ app.get(/^\/(ankara|gaziantep)\/(afis|fotograflar)\.html$/, (req,res)=>{
+  const [,province,section]=req.path.match(/^\/(ankara|gaziantep)\/(afis|fotograflar)\.html$/);
+  const lang=['tr','en','de'].includes(req.query.lang)?req.query.lang:'tr';
+  const city=province==='ankara'?'Ankara':'Gaziantep';
+  if(!galleryContents.has(city))return res.sendStatus(404);
+  const target=new URL(galleryUrl(city,lang),origin);
+  target.searchParams.set('view',section==='afis'?'poster':'photos');
+  res.redirect(302,target.pathname+target.search);
+ });
  app.get(pages,(req,res)=>{
   const lang=['en','de'].includes(req.query.lang)?req.query.lang:'tr', li=['tr','en','de'].indexOf(lang);
   const canonical=new URL(req.path,origin);
@@ -245,7 +259,7 @@ export function installSeo(app,dir){
       mapOnlineCount:online.sessions,mapParticipantCount:total.participants
     };
     const countPattern=new RegExp('(<b\\b[^>]*\\bid="(' + Object.keys(counts).join('|') + ')"[^>]*>)[^<]*(</b>)','g');
-    html=html.replace(countPattern,(_,open,id,close)=>open+counts[id].toLocaleString('tr-TR')+close);
+    html=html.replace(countPattern,(_,open,id,close)=>open+counts[id].toLocaleString({tr:'tr-TR',en:'en-GB',de:'de-DE'}[lang])+close);
     const impactOnline={tr:`Çevrimiçi (${online.provinces} il)`,en:`Online (${online.provinces} provinces)`,de:`Online (${online.provinces} Provinzen)`}[lang];
     html=html.replace(/(<b\b[^>]*\bid="impactOnlineActivityCount"[^>]*>[^<]*<\/b>\s*<span[^>]*>)[^<]*(<\/span>)/,(_,a,b)=>a+esc(impactOnline)+b);
     const labels={
@@ -261,21 +275,34 @@ export function installSeo(app,dir){
     html=html.replace(/(<a\b[^>]*\bdata-press-link(?:=""|(?=\s))[^>]*?\bhref=")\/basinda\.html(")/g,'$1'+press+'$2');
   }
   if(req.path==='/veritabani.html'){
+    const facets={tr:['İçerik türü','Konu','Kaynak dili'],en:['Content type','Topic','Resource language'],de:['Inhaltstyp','Thema','Sprache der Quelle']}[lang];
+    html=html.replace(/(<select id="(?:type|topic|lang)" aria-label=")[^"]*(")/g,(_,start,end)=>start+facets.shift()+end);
     const preview=databasePreview(dir,lang);
     if(preview)html=html.replace('<div id="results"></div>','<div id="results">'+preview+'</div>');
     const indexLabel=lang==='en'?'Browse all sources (paginated)':lang==='de'?'Alle Quellen im Verzeichnis entdecken':'Tüm kaynakları sayfa sayfa keşfet';
     const indexHref='/kaynaklar.html'+(lang==='tr'?'':'?lang='+lang);
-    html=html.replace('<div id="results">','<p style="margin:12px 0"><a href="'+indexHref+'">'+indexLabel+' →</a></p><div id="results">');
+    html=html.replace('<div id="results">','<p style="margin:12px 0"><a data-resource-index-link href="'+indexHref+'">'+indexLabel+' →</a></p><div id="results">');
   }
   let title=titles[req.path]?.[li] || (html.match(/<title>([\s\S]*?)<\/title>/i)?.[1]||'e-NetCoM');
   const galleryDetails=galleryCity?galleryTraining.get(galleryCity):null;
   const gallerySummary=galleryDetails?trainingDescription(galleryDetails,lang,galleryCity):"";
-  if(galleryCity)title=galleryCity+' | '+title;
+  if(req.path==='/gallery.html'){
+    const isInternational=['Viyana','Bükreş'].includes(galleryCity);
+    const eyebrow=(isInternational
+      ? {tr:'ULUSLARARASI ETKİNLİK',en:'INTERNATIONAL EVENT',de:'INTERNATIONALE VERANSTALTUNG'}
+      : {tr:'ETKİNLİK GALERİSİ',en:'EVENT GALLERY',de:'VERANSTALTUNGSGALERIE'})[lang];
+    html=html.replace(/(id="eyebrow">)[^<]*/, '$1E-NETCOM · '+eyebrow);
+    if(!galleryCity)html=html.replace('id="title">Etkinlik galerileri','id="title">'+
+      ({tr:'Etkinlik galerileri',en:'Event galleries',de:'Veranstaltungsgalerien'}[lang]));
+  }
+  const galleryPlace=galleryCity==='Viyana'?({tr:'Viyana · University of Vienna',en:'Vienna · University of Vienna',de:'Wien · Universität Wien'}[lang]):
+    galleryCity==='Bükreş'?({tr:'Bükreş · SNSPA',en:'Bucharest · SNSPA',de:'Bukarest · SNSPA'}[lang]):galleryCity;
+  if(galleryCity)title=galleryPlace+' | '+title;
   // Include a crawlable city heading without altering the client-side gallery controls.
   if(galleryCity){
     const label=lang==='en'?'Event Gallery':lang==='de'?'Veranstaltungsgalerie':'Etkinlik Galerisi';
-    const marker='<h1 id="title">Eğitim Programı</h1>';
-    html=html.replace(marker,'<h1 id="title" data-seo-gallery>'+esc(galleryCity+' · '+label)+'</h1>'+
+    const marker='<h1 id="title">Etkinlik galerileri</h1>';
+    html=html.replace(marker,'<h1 id="title" data-seo-gallery>'+esc(galleryPlace+' · '+label)+'</h1>'+
       (gallerySummary?'<p class="gallery-training-summary">'+esc(gallerySummary)+'</p>':''));
     const media=galleryContents.get(galleryCity);
     const posterLabel={tr:'Program afişi',en:'Programme poster',de:'Programmplakat'}[lang];
