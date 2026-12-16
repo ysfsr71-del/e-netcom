@@ -13,7 +13,7 @@ async function html(p) {
   return {dom,doc:dom.window.document,response};
 }
 const summary=await (await get('/api/public/education-summary')).json();
-const cities=['Bitlis','Elazığ','Karabük','Kars','Tokat','Malatya','Trabzon','Kastamonu','Çorum','Bolu','Giresun','Kilis'];
+const cities=['Bitlis','Elazığ','Karabük','Kars','Tokat','Malatya','Trabzon','Kastamonu','Çorum','Bolu','Giresun','Kilis','Eskişehir'];
 const sitemap=await (await get('/sitemap.xml')).text();
 const registered=sitemapGalleryCities(sitemap);
 const imageSitemap=sitemapGalleryCities(await (await get('/sitemap-images.xml')).text());

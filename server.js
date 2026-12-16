@@ -1148,6 +1148,7 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
+["2026-12-16","Eskişehir yüz yüze eğitimi eklendi","16 Aralık 2026 tarihinde Borsa İstanbul Fen Lisesinde gerçekleşen 28 katılımcılı eğitim arşive işlendi. Program Akışı ve altı özgün saha fotoğrafı il galerisinde erişilebilir."],
 ["2026-12-15","Üç dilde içerik ve bağlantı tutarlılığı","Ana sayfa, eğitim haritası ve arşivi, il galerileri, uluslararası etkinlikler, e-Merkez, Çıktılar, COP31 ve Yeşil Rehber için çeviri ve dil geçişi düzeltmeleri yapıldı. e-Merkez filtrelerine eksik dönen kayıtlar geri kazandırıldı; eğitim ve makale sayıları değişmedi."],
 ["2026-12-15","Proje Çıktıları sayfası sadeleştirildi","Mobilde kısa bölüm menüsü, ayrı araştırma ve medya alanları ile açılır dijital aktivizm araçları eklendi. Viyana WP3 bağlantısı ve üç dil korundu."],
 ["2026-12-15","Viyana Üniversitesi WP3 araştırma özeti","Dört atölyenin kısa bulgu özeti Proje Çıktıları’na Türkçe, İngilizce ve Almanca eklendi. Ana sayfadaki WP3 kartı doğrudan özete gider. Özet; atölye konularını, anket bulgularını ve öğrencilerin iletişim formatı tercihlerini içerir."],
@@ -1278,6 +1279,7 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
+["2026-12-16","Eskişehir in-person training added","The 16 December 2026 session at Borsa İstanbul Fen Lisesi was recorded with 28 participants. The programme poster and six original field photos are available in the province gallery."],
 ["2026-12-15","Consistent content and navigation across three languages","Updated localisation and language links on the homepage, education map and archive, galleries, international activities, e-Centre, Project Outputs, COP31 and Green Guide. Fixed missing e-Centre filter matches; training and article totals are unchanged."],
 ["2026-12-15","Project Outputs navigation simplified","Added a compact section menu, distinct research and media areas, and collapsible digital activism tools. Kept the Vienna WP3 link and all three languages."],
 ["2026-12-15","University of Vienna WP3 research summary","A short summary of the four workshops was added to Project Outputs in Turkish, English and German, with a direct link from WP3 on the homepage. The summary covers workshop topics, survey findings and students’ preferred communication formats."],
