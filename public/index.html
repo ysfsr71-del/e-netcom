@@ -3246,7 +3246,8 @@ function renderWorkPackage(lang="tr",pkg="WP2"){
       ? `<div class="wp-stats"><b>${stat1}</b><strong>${stat2}</strong><small>${statLabel||""}</small></div>`
       : "";
 
-    const href=links[i]||"#faaliyetler";
+    const rawHref=links[i]||"#faaliyetler";
+    const href=rawHref.startsWith("?wp=")?`?lang=${encodeURIComponent(lang)}&${rawHref.slice(1)}`:rawHref;
 
     if(pkg==="WP2" && i===4){
       return `<a class="wp-card wp-card-link wp2-summit-card" href="#wp2-zirve-modal" data-open-wp2-summit aria-label="${title}">
@@ -3309,7 +3310,7 @@ function updateWpReturnLinks(lang){
   };
   document.querySelectorAll("[data-wp-return]").forEach(a=>{
     a.textContent=labels[lang]||labels.tr;
-    a.href=wp?`?wp=${encodeURIComponent(wp)}#faaliyetler`:"#faaliyetler";
+    a.href=wp?`?lang=${encodeURIComponent(lang)}&wp=${encodeURIComponent(wp)}#faaliyetler`:"#faaliyetler";
   });
 }
 
@@ -3442,12 +3443,12 @@ function updateActionLabels(lang){
   window.__enetcomActivityCaption=activityCaption;
   function apply(lang){const outputHubCta=document.querySelector('[data-output-hub-cta]');if(outputHubCta)outputHubCta.textContent=lang==='en'?'Explore all outputs →':lang==='de'?'Alle Ergebnisse ansehen →':'Tüm çıktıları incele →';
     if(!langNames[lang])lang='tr';
-    document.documentElement.dataset.lang=lang;localStorage.setItem('enetcom_lang',lang);document.querySelectorAll('a[href^="/egitimler.html"],a[href^="/proje.html"],a[href^="/uluslararasi.html"],a[href^="/veritabani.html"],#uluslararasi a[href^="/gallery.html"]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.origin);u.searchParams.set('lang',lang);a.setAttribute('href',u.pathname+u.search+u.hash);});
+    document.documentElement.dataset.lang=lang;localStorage.setItem('enetcom_lang',lang);document.querySelectorAll('a[href^="/egitimler.html"],a[href^="/proje.html"],a[href^="/uluslararasi.html"],a[href^="/veritabani.html"],a[href^="/ciktilar.html"],#uluslararasi a[href^="/gallery.html"]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.origin);u.searchParams.set('lang',lang);a.setAttribute('href',u.pathname+u.search+u.hash);});
     restore(document.body);setMeta(lang);translateRoot(document.body,lang);updateActionLabels(lang);updateMapLabels(lang);applyHeroTranslations(lang);applyDynamicSectionTranslations(lang);updateComputedStats(lang);renderYouTubePlaylists(lang);renderWorkPackage(lang,document.querySelector('.wp-tab.active')?.dataset.wpTab||new URLSearchParams(window.location.search).get('wp')||'WP2');updateWpReturnLinks(lang);updateEuSupport(lang);updateActivityModalsI18n(lang);if(window.updateHeaderI18n)window.updateHeaderI18n(lang);if(selectedCity)cityInfo(selectedCity);
   }
   function install(){
     capture(document.body);
-    document.querySelectorAll('[data-lang-switch]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();apply(b.dataset.langSwitch);}));
+    document.querySelectorAll('[data-lang-switch]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const lang=b.dataset.langSwitch;const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(history.state,'',url.pathname+url.search+url.hash);apply(lang);}));
     const observer=new MutationObserver(muts=>{
       const lang=document.documentElement.dataset.lang||'tr';
       let added=false;
@@ -3596,26 +3597,6 @@ function updateActionLabels(lang){
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 })();
 </script>
-<script>
-/* V14 · Daha Fazla menüsü: içerik seçilince otomatik kapanır */
-document.addEventListener('click', function(e){
-  const clickedInsideMore = e.target.closest('.nav-more .nav-dropdown a');
-  if(!clickedInsideMore) return;
-  const more = clickedInsideMore.closest('.nav-more');
-  if(more) more.removeAttribute('open');
-}, true);
-
-/* Klavye ile seçim yapıldığında da menüyü kapat */
-document.addEventListener('keydown', function(e){
-  if(e.key !== 'Enter' && e.key !== ' ') return;
-  const focused = document.activeElement;
-  if(!focused || !focused.matches('.nav-more .nav-dropdown a')) return;
-  setTimeout(function(){
-    const more = focused.closest('.nav-more');
-    if(more) more.removeAttribute('open');
-  }, 0);
-}, true);
-</script>
 
 <script>
 (function(){
@@ -3692,66 +3673,27 @@ document.addEventListener('keydown', function(e){
     closeMenus();
     if(!open)details.setAttribute('open','');
   }
-  function scrollToId(id){
-    closeMenus();
-    const target=document.getElementById(id);
-    if(target){
-      requestAnimationFrame(function(){
-        target.scrollIntoView({behavior:'smooth',block:'start'});
-      });
-    }
-  }
   document.addEventListener('click',function(e){
-    const projectSummary=e.target.closest('.nav-project>summary');
-    if(projectSummary){
-      e.preventDefault(); e.stopPropagation();
-      const d=projectSummary.parentElement;
-      const open=d.hasAttribute('open');
-      closeMenus();
-      if(!open)d.setAttribute('open','');
+    const summary=e.target.closest('.nav-project>summary,.nav-activities>summary,.nav-more>summary');
+    if(summary){
+      e.preventDefault();
+      toggle(summary.parentElement);
       return;
     }
-    const projectLink=e.target.closest('.nav-project .nav-dropdown a');
-    if(projectLink){
-      e.preventDefault(); e.stopPropagation();
-      closeMenus();
-      const id=(projectLink.getAttribute('href')||'').slice(1);
-      const target=document.getElementById(id);
-      if(target) requestAnimationFrame(function(){target.scrollIntoView({behavior:'smooth',block:'start'});});
-      return;
-    }
-    const a=e.target.closest('.nav-activities-dropdown a');
-    if(a){
-      e.preventDefault(); e.stopPropagation();
-      scrollToId((a.getAttribute('href')||'').slice(1));
-      return;
-    }
-    const activitySummary=e.target.closest('.nav-activities>summary');
-    if(activitySummary){
-      e.preventDefault(); e.stopPropagation();
-      toggle(activitySummary.parentElement);
-      return;
-    }
-    const moreSummary=e.target.closest('.nav-more>summary');
-    if(moreSummary){
-      e.preventDefault(); e.stopPropagation();
-      toggle(moreSummary.parentElement);
-      return;
-    }
-    if(e.target.closest('.nav-more .nav-dropdown a')){
+    // Dropdown links are ordinary anchors: preserve native navigation, hash
+    // history, modifier clicks, target="_blank", and downstream click handlers.
+    if(e.target.closest('.nav-dropdown a')){
       closeMenus();
       return;
     }
-    if(e.target.closest('.main-links a,.nav-tools a,.nav-workshop') ||
-       !e.target.closest('.nav-more,.nav-activities')){
-      closeMenus();
-    }
+    if(!e.target.closest('.nav-project,.nav-more,.nav-activities'))closeMenus();
   },true);
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape')closeMenus();
   });
 })();
 </script>
+<style id="nav-anchor-offset">main > section[id]{scroll-margin-top:100px}</style>
 
 <script id="v56-activities-i18n">
 (function(){
