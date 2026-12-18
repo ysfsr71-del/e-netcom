@@ -475,4 +475,16 @@
     <image:image><image:loc>https://enetcomproject.com/eskisehir/06.jpg</image:loc></image:image>
     <image:image><image:loc>https://enetcomproject.com/eskisehir/afis.jpg</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://enetcomproject.com/rehber/iklim-olay-atfi-yangin-haberleri/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/yangin-hava-kosullari.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/en/guide/climate-attribution-wildfire-reporting/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/yangin-hava-kosullari.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/de/ratgeber/klimawandel-waldbraende-ereignisattribution/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/yangin-hava-kosullari.png</image:loc></image:image>
+  </url>
 </urlset>
