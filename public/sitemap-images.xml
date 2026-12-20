@@ -487,4 +487,11 @@
     <loc>https://enetcomproject.com/de/ratgeber/klimawandel-waldbraende-ereignisattribution/</loc>
     <image:image><image:loc>https://enetcomproject.com/assets/yangin-hava-kosullari.png</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://enetcomproject.com/gallery.html?city=Antalya</loc>
+    <image:image><image:loc>https://enetcomproject.com/antalya/gorsel01.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/antalya/gorsel02.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/antalya/gorsel03.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://enetcomproject.com/antalya/afis.jpg</image:loc></image:image>
+  </url>
 </urlset>

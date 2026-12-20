@@ -13,7 +13,7 @@ async function html(p) {
   return {dom,doc:dom.window.document,response};
 }
 const summary=await (await get('/api/public/education-summary')).json();
-const cities=['Bitlis','Elazığ','Karabük','Kars','Tokat','Malatya','Trabzon','Kastamonu','Çorum','Bolu','Giresun','Kilis','Eskişehir'];
+const cities=['Bitlis','Elazığ','Karabük','Kars','Tokat','Malatya','Trabzon','Kastamonu','Çorum','Bolu','Giresun','Kilis','Eskişehir','Antalya'];
 const sitemap=await (await get('/sitemap.xml')).text();
 const registered=sitemapGalleryCities(sitemap);
 const imageSitemap=sitemapGalleryCities(await (await get('/sitemap-images.xml')).text());
@@ -35,6 +35,11 @@ for(const [lang,press,date] of [['tr','/basinda.html','5 Aralık 2026'],['en','/
  const joint=cards.filter(card=>card.querySelector('h3').textContent.includes('Bitlis, Elazığ, Karabük, Kars, Tokat'));
  assert.equal(joint.length,1);
  assert.ok(joint[0].textContent.includes(date)&&joint[0].querySelector('.people').textContent.startsWith('147 '));
+ const antalya=cards.filter(card=>card.querySelector('h3').textContent.trim()==='Antalya');
+ assert.equal(antalya.length,1);
+ assert.ok(antalya[0].querySelector('.people').textContent.startsWith('50 '));
+ assert.ok(antalya[0].textContent.includes('Aldemir Atilla Konuk Anadolu Lisesi'));
+ assert.equal(antalya[0].querySelectorAll('a').length,2,'Antalya photo archive and programme links');
  const corum=cards.filter(card=>card.querySelector('h3').textContent.trim()==='Çorum');
  assert.equal(corum.length,1);
  assert.ok(corum[0].querySelector('.people').textContent.startsWith('32 '));

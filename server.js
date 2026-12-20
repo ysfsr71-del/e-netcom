@@ -1148,6 +1148,7 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
+["2026-12-20","Antalya yüz yüze eğitimi eklendi","18 Aralık 2026 tarihinde Aldemir Atilla Konuk Anadolu Lisesinde gerçekleşen 50 katılımcılı eğitim arşive işlendi. Program akışı ve üç saha fotoğrafı il galerisinde erişilebilir."],
 ["2026-12-18", "Yeşil Rehber: Yangın haberlerinde olay atfı", "Temmuz 2025 Doğu Akdeniz yangınları örneğiyle tutuşma nedenini ve yangına elverişli hava koşullarını ayıran yazı, etkinlik ve kaynaklarla üç dilde yayımlandı. Arşiv ve site haritaları güncellendi."],
 ["2026-12-16","Eskişehir yüz yüze eğitimi eklendi","16 Aralık 2026 tarihinde Borsa İstanbul Fen Lisesinde gerçekleşen 28 katılımcılı eğitim arşive işlendi. Program Akışı ve altı özgün saha fotoğrafı il galerisinde erişilebilir."],
 ["2026-12-15","Üç dilde içerik ve bağlantı tutarlılığı","Ana sayfa, eğitim haritası ve arşivi, il galerileri, uluslararası etkinlikler, e-Merkez, Çıktılar, COP31 ve Yeşil Rehber için çeviri ve dil geçişi düzeltmeleri yapıldı. e-Merkez filtrelerine eksik dönen kayıtlar geri kazandırıldı; eğitim ve makale sayıları değişmedi."],
@@ -1280,6 +1281,7 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
+["2026-12-20","Antalya in-person training added","The 18 December 2026 session at Aldemir Atilla Konuk Anadolu Lisesi was recorded with 50 participants. The programme poster and three field photos are available in the province gallery."],
 ["2026-12-18", "Green Guide: Event attribution in wildfire reporting", "An article using the July 2025 eastern Mediterranean wildfires to distinguish ignition from fire weather was published in three languages with an exercise and sources. Archives and sitemaps were updated."],
 ["2026-12-16","Eskişehir in-person training added","The 16 December 2026 session at Borsa İstanbul Fen Lisesi was recorded with 28 participants. The programme poster and six original field photos are available in the province gallery."],
 ["2026-12-15","Consistent content and navigation across three languages","Updated localisation and language links on the homepage, education map and archive, galleries, international activities, e-Centre, Project Outputs, COP31 and Green Guide. Fixed missing e-Centre filter matches; training and article totals are unchanged."],

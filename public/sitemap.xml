@@ -2376,4 +2376,25 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://enetcomproject.com/de/ratgeber/klimawandel-waldbraende-ereignisattribution/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://enetcomproject.com/rehber/iklim-olay-atfi-yangin-haberleri/"/>
   </url>
+  <url>
+    <loc>https://enetcomproject.com/gallery.html?city=Antalya</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://enetcomproject.com/gallery.html?city=Antalya"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://enetcomproject.com/gallery.html?city=Antalya&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://enetcomproject.com/gallery.html?city=Antalya&amp;lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://enetcomproject.com/gallery.html?city=Antalya"/>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/gallery.html?city=Antalya&amp;lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://enetcomproject.com/gallery.html?city=Antalya"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://enetcomproject.com/gallery.html?city=Antalya&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://enetcomproject.com/gallery.html?city=Antalya&amp;lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://enetcomproject.com/gallery.html?city=Antalya"/>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/gallery.html?city=Antalya&amp;lang=de</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://enetcomproject.com/gallery.html?city=Antalya"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://enetcomproject.com/gallery.html?city=Antalya&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://enetcomproject.com/gallery.html?city=Antalya&amp;lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://enetcomproject.com/gallery.html?city=Antalya"/>
+  </url>
 </urlset>
