@@ -13,6 +13,7 @@ const langData={
  de:{label:'Einträge',source:'Die Überschriften erscheinen in der Originalsprache. Einträge ohne direkten Link sind gekennzeichnet.',nav:'Mediennavigation',cats:'Medienkategorien',langs:'Sprache',open:'Originalquelle öffnen ↗',pending:'⚠ Ein direkter Link zur Originalquelle liegt noch nicht vor.',ulusal:'Überregionale Presse',yerel:'Lokale Presse',akademik:'Wissenschaft',kurumsal:'Institutionell'}
 };
 const notes=new Map([
+  ["18 Aralık 2026 yüz yüze eğitimi · Ev sahibi okulun duyurusu", ["18 December 2026 in-person training · Host school announcement", "Präsenzschulung am 18. Dezember 2026 · Mitteilung der gastgebenden Schule"]],
   ["16 Aralık 2026 yüz yüze eğitimi · Ev sahibi okulun duyurusu", ["16 December 2026 in-person training · Host school announcement", "Präsenzschulung am 16. Dezember 2026 · Mitteilung der gastgebenden Schule"]],
   ["11 Aralık 2026 yüz yüze eğitimi · Ev sahibi okulun duyurusu", ["11 December 2026 in-person training · Host school announcement", "Präsenzschulung am 11. Dezember 2026 · Mitteilung der gastgebenden Schule"]],
   ["8 Mayıs 2026 yüz yüze eğitimi · Ev sahibi okulun duyurusu", ["8 May 2026 in-person training · Host school announcement", "Präsenzschulung am 8. Mai 2026 · Mitteilung der gastgebenden Schule"]],
