@@ -13,6 +13,10 @@ const langData={
  de:{label:'Einträge',source:'Die Überschriften erscheinen in der Originalsprache. Einträge ohne direkten Link sind gekennzeichnet.',nav:'Mediennavigation',cats:'Medienkategorien',langs:'Sprache',open:'Originalquelle öffnen ↗',pending:'⚠ Ein direkter Link zur Originalquelle liegt noch nicht vor.',ulusal:'Überregionale Presse',yerel:'Lokale Presse',akademik:'Wissenschaft',kurumsal:'Institutionell'}
 };
 const notes=new Map([
+  ["16 Aralık 2026 yüz yüze eğitimi · Ev sahibi okulun duyurusu", ["16 December 2026 in-person training · Host school announcement", "Präsenzschulung am 16. Dezember 2026 · Mitteilung der gastgebenden Schule"]],
+  ["11 Aralık 2026 yüz yüze eğitimi · Ev sahibi okulun duyurusu", ["11 December 2026 in-person training · Host school announcement", "Präsenzschulung am 11. Dezember 2026 · Mitteilung der gastgebenden Schule"]],
+  ["8 Mayıs 2026 yüz yüze eğitimi · Ev sahibi okulun duyurusu", ["8 May 2026 in-person training · Host school announcement", "Präsenzschulung am 8. Mai 2026 · Mitteilung der gastgebenden Schule"]],
+  ["13 Mayıs 2026 yüz yüze eğitimi · Ev sahibi okulun duyurusu", ["13 May 2026 in-person training · Host school announcement", "Präsenzschulung am 13. Mai 2026 · Mitteilung der gastgebenden Schule"]],
   ['Sürdürülebilirlik ve Yeşil Dönüşüm Topluluğu · 28 Kasım çevrim içi eğitim', ['Sustainability and Green Transition Society · 28 November online training','Hochschulgruppe für Nachhaltigkeit und grüne Transformation · Online-Schulung am 28. November']],
   ['COP31 · RTÜK paneli · e-NetCoM basın yansıması', ['COP31 · RTÜK panel · e-NetCoM press coverage','COP31 · RTÜK-Podiumsdiskussion · Presseberichte zu e-NetCoM']],
   ['Arama özetiyle doğrulandı; tam metin erişimi kısıtlı', ['Verified from a search snippet; full-text access is restricted','Anhand eines Suchausschnitts bestätigt; Volltextzugriff eingeschränkt']],

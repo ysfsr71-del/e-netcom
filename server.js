@@ -1148,6 +1148,7 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
+["2026-12-23", "Basın arşivine dört okul duyurusu eklendi", "Eskişehir, Tekirdağ, Adana ve Denizli için orijinal okul duyuruları Kurumsal kategorisine eklendi. Yayın ve eğitim tarihleri ayrıştırıldı; arşiv üç dilde 86 kayda ulaştı."],
 ["2026-12-20","Antalya yüz yüze eğitimi eklendi","18 Aralık 2026 tarihinde Aldemir Atilla Konuk Anadolu Lisesinde gerçekleşen 50 katılımcılı eğitim arşive işlendi. Program akışı ve üç saha fotoğrafı il galerisinde erişilebilir."],
 ["2026-12-18", "Yeşil Rehber: Yangın haberlerinde olay atfı", "Temmuz 2025 Doğu Akdeniz yangınları örneğiyle tutuşma nedenini ve yangına elverişli hava koşullarını ayıran yazı, etkinlik ve kaynaklarla üç dilde yayımlandı. Arşiv ve site haritaları güncellendi."],
 ["2026-12-16","Eskişehir yüz yüze eğitimi eklendi","16 Aralık 2026 tarihinde Borsa İstanbul Fen Lisesinde gerçekleşen 28 katılımcılı eğitim arşive işlendi. Program Akışı ve altı özgün saha fotoğrafı il galerisinde erişilebilir."],
@@ -1281,6 +1282,7 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
+["2026-12-23", "Four host-school announcements added to the media archive", "Original announcements from Eskişehir, Tekirdağ, Adana and Denizli were added under Institutional. Publication and training dates are shown separately. The archive now contains 86 entries in each language."],
 ["2026-12-20","Antalya in-person training added","The 18 December 2026 session at Aldemir Atilla Konuk Anadolu Lisesi was recorded with 50 participants. The programme poster and three field photos are available in the province gallery."],
 ["2026-12-18", "Green Guide: Event attribution in wildfire reporting", "An article using the July 2025 eastern Mediterranean wildfires to distinguish ignition from fire weather was published in three languages with an exercise and sources. Archives and sitemaps were updated."],
 ["2026-12-16","Eskişehir in-person training added","The 16 December 2026 session at Borsa İstanbul Fen Lisesi was recorded with 28 participants. The programme poster and six original field photos are available in the province gallery."],
