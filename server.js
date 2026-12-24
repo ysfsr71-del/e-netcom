@@ -1148,6 +1148,7 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
+["2026-12-24", "Kamu spotu yayın sayısı 178 olarak güncellendi", "İki kamu spotunun toplam televizyon yayını 178 olarak güncellendi. Flash Haber güncel listeden çıkarıldı; 7 kanal bilgisi ana sayfa, Proje Çıktıları, basın arşivi ve yönetim panelinde eşitlendi."],
 ["2026-12-23", "Antalya okul duyurusu Kurumsal arşive eklendi", "Aldemir Atilla Konuk Anadolu Lisesinin 21 Aralık tarihli duyurusu, 18 Aralık yüz yüze eğitimine ilişkin özgün bağlantısıyla üç dilde eklendi. Arşiv 87 kayda ulaştı."],
 ["2026-12-23", "Basın arşivine dört okul duyurusu eklendi", "Eskişehir, Tekirdağ, Adana ve Denizli için orijinal okul duyuruları Kurumsal kategorisine eklendi. Yayın ve eğitim tarihleri ayrıştırıldı; arşiv üç dilde 86 kayda ulaştı."],
 ["2026-12-20","Antalya yüz yüze eğitimi eklendi","18 Aralık 2026 tarihinde Aldemir Atilla Konuk Anadolu Lisesinde gerçekleşen 50 katılımcılı eğitim arşive işlendi. Program akışı ve üç saha fotoğrafı il galerisinde erişilebilir."],
@@ -1283,6 +1284,7 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
+["2026-12-24", "Public service spot broadcast total updated to 178", "The two public service spots now show 178 TV broadcasts. Flash Haber was removed from the current list; the homepage, Project Outputs, press archive and admin panel now show 7 channels."],
 ["2026-12-23", "Antalya school announcement added to the institutional archive", "The school’s 21 December announcement about the 18 December in-person training was added in all three languages with its original link. The archive now contains 87 entries."],
 ["2026-12-23", "Four host-school announcements added to the media archive", "Original announcements from Eskişehir, Tekirdağ, Adana and Denizli were added under Institutional. Publication and training dates are shown separately. The archive now contains 86 entries in each language."],
 ["2026-12-20","Antalya in-person training added","The 18 December 2026 session at Aldemir Atilla Konuk Anadolu Lisesi was recorded with 50 participants. The programme poster and three field photos are available in the province gallery."],
