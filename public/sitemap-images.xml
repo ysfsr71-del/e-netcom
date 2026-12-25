@@ -494,4 +494,16 @@
     <image:image><image:loc>https://enetcomproject.com/antalya/gorsel03.jpeg</image:loc></image:image>
     <image:image><image:loc>https://enetcomproject.com/antalya/afis.jpg</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://enetcomproject.com/rehber/cevre-anketleri-niyet-ve-davranis/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/anket-niyet-davranis.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/en/guide/environmental-surveys-intention-and-behaviour/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/anket-niyet-davranis.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/de/ratgeber/umweltbefragungen-absicht-und-verhalten/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/anket-niyet-davranis.png</image:loc></image:image>
+  </url>
 </urlset>
