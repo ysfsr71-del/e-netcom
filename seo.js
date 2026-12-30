@@ -190,6 +190,24 @@ export function installSeo(app,dir){
   if(req.path==='/index.html')return res.redirect(301,'/'+req.url.slice('/index.html'.length));
   next();
  });
+
+ // The learning platform is static and keeps individual learning activity on-device.
+ app.get(['/yesil-akademi','/yesil-akademi/','/yesil-akademi/index.html'],(req,res)=>{
+  const lang=['en','de'].includes(req.query.lang)?req.query.lang:'tr';
+  const suffix=lang==='tr'?'':'?lang='+lang;
+  if(req.path!=='/yesil-akademi/')return res.redirect(301,'/yesil-akademi/'+suffix);
+  const title={tr:'Yeşil Akademi | e-NetCoM',en:'Green Academy | e-NetCoM',de:'Grüne Akademie | e-NetCoM'}[lang];
+  const desc={tr:'Çevre ve medya okuryazarlığı için ücretsiz Yeşil Akademi: 20 konu, 80 test, 500 soru; video ve Yeşil Rehber ile etkileşimli öğrenme.',en:'Free Green Academy for environmental and media literacy: 20 topics, 80 quizzes, 500 questions, interactive videos and Green Guide activities.',de:'Kostenlose Grüne Akademie für Umwelt- und Medienkompetenz: 20 Themen, 80 Tests, 500 Fragen und interaktive Video- und Ratgeberübungen.'}[lang];
+  const heading={tr:'Yeşil Akademi',en:'Green Academy',de:'Grüne Akademie'}[lang];
+  const u=origin+'/yesil-akademi/'+suffix;
+  let html=readSeoFile(path.join(dir,'public','yesil-akademi','index.html'));
+  html=html.replace(/<html lang="tr">/,'<html lang="'+lang+'" data-lang="'+lang+'">').replace(/<title>[^<]*<\/title>/,'<title>'+esc(title)+'</title>').replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+esc(desc)+'">').replace('id="hero-title">Yeşil Akademi','id="hero-title">'+heading);
+  const alt=['tr','en','de','x-default'].map(l=>'<link rel="alternate" hreflang="'+l+'" href="'+origin+'/yesil-akademi/'+(['tr','x-default'].includes(l)?'':'?lang='+l)+'">').join('');
+  const social='<meta property="og:type" content="website"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+esc(u)+'"><meta property="og:image" content="'+origin+'/yesil-akademi/assets/hero.webp">';
+  html=html.replace('</head>','<link rel="canonical" href="'+esc(u)+'">'+alt+social+'</head>');
+  res.set('Cache-Control','public, max-age=300').type('html').send(html);
+ });
+
  // Published static press/guide pages do not pass through the dynamic SEO handler.
  // Only these public HTML routes are wrapped; other static assets and admin routes are unchanged.
  app.get(/^\/(?:basinda\.html|en\/press\.html|de\/presse\.html|(?:rehber|en\/guide|de\/ratgeber)\/(?:[a-z0-9-]+\/)?(?:index\.html)?)$/, (req,res,next)=>{

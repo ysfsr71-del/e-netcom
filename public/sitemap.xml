@@ -2421,4 +2421,28 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://enetcomproject.com/de/ratgeber/umweltbefragungen-absicht-und-verhalten/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://enetcomproject.com/rehber/cevre-anketleri-niyet-ve-davranis/"/>
   </url>
+  <url>
+    <loc>https://enetcomproject.com/yesil-akademi/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://enetcomproject.com/yesil-akademi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://enetcomproject.com/yesil-akademi/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://enetcomproject.com/yesil-akademi/?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://enetcomproject.com/yesil-akademi/"/>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/yesil-akademi/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://enetcomproject.com/yesil-akademi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://enetcomproject.com/yesil-akademi/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://enetcomproject.com/yesil-akademi/?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://enetcomproject.com/yesil-akademi/"/>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/yesil-akademi/?lang=de</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://enetcomproject.com/yesil-akademi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://enetcomproject.com/yesil-akademi/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://enetcomproject.com/yesil-akademi/?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://enetcomproject.com/yesil-akademi/"/>
+    <lastmod>2026-12-30</lastmod>
+  </url>
 </urlset>
