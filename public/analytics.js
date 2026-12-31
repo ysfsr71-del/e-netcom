@@ -60,7 +60,7 @@
     if (!academyPage || !enabled || pageHidden || !visitorId) return false;
     try {
       const {language, ...event} = details || {};
-      const payload=JSON.stringify({...event,consent:true,visitorId,eventId:id(),lang:language || lang(),device});
+      const payload=JSON.stringify({...event,bankVersion:document.documentElement.dataset.academyBank||"v8",consent:true,visitorId,eventId:id(),lang:language || lang(),device});
       fetch('/api/academy/event',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:true,cache:'no-store'}).catch(()=>{});
       return true;
     } catch { return false; }

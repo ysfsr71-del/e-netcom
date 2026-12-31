@@ -13,11 +13,14 @@ const safeGroup=x=>typeof x==='string'&&x!=='all'&&groupRx.test(x)?x:'';
 const add=(m,k,fn)=>{if(!m.has(k))m.set(k,fn());return m.get(k);};
 const MAX=150000, RETENTION=730*DAY;
 
-export function createAcademyAnalytics({directory,catalog,now=()=>Date.now(),maxEvents=MAX}){
+export function createAcademyAnalytics({directory,catalog,legacyCatalog=null,now=()=>Date.now(),maxEvents=MAX}){
  const tests=new Map(catalog.tests.map(t=>[t.id,t])), questions=new Map(catalog.questions.map(q=>[q.id,q])), resources=new Map(catalog.resources.map(r=>[r.id,r]));
+ const versions=new Map([[catalog.version||'v8',questions]]); if(legacyCatalog)versions.set(legacyCatalog.version||'v8',new Map(legacyCatalog.questions.map(q=>[q.id,q])));
+ const currentVersion=catalog.version||'v8',legacyVersion=legacyCatalog?.version||currentVersion;
+ const eventVersion=e=>e.bankVersion||legacyVersion;
  const file=path.join(directory,'academy-analytics-v1.ndjson');
  let events=[], keys=new Set(), firstRecorded=null, degraded=false, lastPrune=0; const limits=new Map(); let globalRate={bucket:0,n:0};
- function dedup(e){return ['start','answer','complete'].includes(e.type)?[e.visitor,e.attempt,e.type,e.type==='answer'?e.position:''].join('|'):e.visitor+'|'+e.eventId;}
+ function dedup(e){return ['start','answer','complete'].includes(e.type)?[e.visitor,eventVersion(e),e.attempt,e.type,e.type==='answer'?e.position:''].join('|'):e.visitor+'|'+e.eventId;}
  function rebuild(){keys=new Set(events.map(dedup));firstRecorded=events.length?Math.min(...events.slice(0,1).map(e=>e.ts)):null;}
  function compact(force=false){
   const t=now(); if(!force&&t-lastPrune<60000&&events.length<=maxEvents)return;
@@ -33,6 +36,7 @@ export function createAcademyAnalytics({directory,catalog,now=()=>Date.now(),max
  function normalize(b){
   if(!b||b.consent!==true||typeof b.visitorId!=='string'||typeof b.eventId!=='string'||!tokenRx.test(b.visitorId)||!tokenRx.test(b.eventId)||!langs.has(b.lang))return null;
   const e={type:b.type,ts:now(),visitor:crypto.createHash('sha256').update('academy-v1:'+b.visitorId).digest('hex').slice(0,32),eventId:b.eventId,lang:b.lang,group:safeGroup(b.group),phase:['pre','post'].includes(b.phase)?b.phase:'',device:['mobile','desktop'].includes(b.device)?b.device:'unknown'};
+  e.bankVersion=b.bankVersion||legacyVersion; if(!versions.has(e.bankVersion))return null;
   if(!e.group)e.phase='';
   if(e.type==='visit'||e.type==='certificate_print')return e;
   if(e.type==='resource'||e.type==='video_open'){
@@ -44,7 +48,7 @@ export function createAcademyAnalytics({directory,catalog,now=()=>Date.now(),max
   if(!fixed&&b.testId!==b.kind&&(!t||b.kind!=='practice'))return null;
   Object.assign(e,{kind:b.kind,testId:fixed||b.kind==='practice'&&t?b.testId:b.kind,attempt:b.attempt,total:b.total});
   if(e.type==='answer'){
-    const q=questions.get(b.questionId);
+    const q=versions.get(e.bankVersion).get(b.questionId);
     if(!q||!Number.isInteger(b.position)||b.position<0||b.position>=b.total||!Number.isInteger(b.option)||b.option<0||b.option>3||fixed&&q.group!==t.id||b.kind==='practice'&&t&&q.group!==t.id)return null;
     if(fixed&&q.id!==t.id+':'+b.position)return null;
     return {...e,questionId:q.id,position:b.position,option:b.option,correct:b.option===q.correct[e.lang]};
@@ -64,11 +68,12 @@ export function createAcademyAnalytics({directory,catalog,now=()=>Date.now(),max
   catch(err){degraded=true;console.warn('Academy event could not be stored:',err.message);return{status:503};}
   return {status:204};
  }
- function report({range='30d',from='',to='',lang='all',pool='all',group='all'}={}){
+ function report({range='30d',from='',to='',lang='all',pool='all',group='all',bankVersion=currentVersion}={}){
+  if(!versions.has(bankVersion))return null; const selectedQuestions=versions.get(bankVersion);
   if(!ranges.has(range)||!['all',...langs].includes(lang)||!['all',...kinds].includes(pool)||group!=='all'&&(typeof group!=='string'||!groupRx.test(group)))return null;
   const bounds=reportingBounds(range,from,to,now(),{firstRecorded});if(!bounds)return null;
   const {start,end}=bounds,inRange=e=>e.ts>=start&&e.ts<=end;
-  const langGroup=e=>(lang==='all'||e.lang===lang)&&(group==='all'||e.group===group);
+  const langGroup=e=>eventVersion(e)===bankVersion&&(lang==='all'||e.lang===lang)&&(group==='all'||e.group===group);
   const quizFilter=e=>langGroup(e)&&(pool==='all'||e.kind===pool);
   const windowEvents=events.filter(e=>inRange(e)&&langGroup(e));
   const attempts=new Map(), qStats=new Map(), resourceStats=new Map(), visitors=new Set(), participants=new Set(), visits=new Set(), daily=new Map();
@@ -102,7 +107,7 @@ export function createAcademyAnalytics({directory,catalog,now=()=>Date.now(),max
    if(a.start&&inRange(a.start)){all.forEach(x=>x.started++);byDay(a.start).started++;if(a.complete){all.forEach(x=>x.cohortCompleted++);}else{const next=Math.min(row.dropoffs.length-1,a.answers.size);row.dropoffs[next]++;}}
    const answerEvents=[...a.answers.values()];
    for(const e of answerEvents){if(!inRange(e))continue;all.forEach(x=>{x.answers++;if(e.correct)x.correct++;});byDay(e).answered++;
-     const q=questions.get(e.questionId),qr=add(qStats,q.id,()=>({id:q.id,group:q.group,topic:q.topic,text:q.text,answers:0,correct:0,options:{tr:[0,0,0,0],en:[0,0,0,0],de:[0,0,0,0]}}));qr.answers++;if(e.correct)qr.correct++;qr.options[e.lang][e.option]++;
+     const q=selectedQuestions.get(e.questionId);if(!q)continue;const qr=add(qStats,q.id,()=>({id:q.id,group:q.group,topic:q.topic,text:q.text,answers:0,correct:0,options:{tr:[0,0,0,0],en:[0,0,0,0],de:[0,0,0,0]}}));qr.answers++;if(e.correct)qr.correct++;qr.options[e.lang][e.option]++;
    }
    if(a.complete&&inRange(a.complete)){
     all.forEach(x=>x.completed++);byDay(a.complete).completed++;
@@ -122,9 +127,9 @@ export function createAcademyAnalytics({directory,catalog,now=()=>Date.now(),max
   const metrics=x=>({...x,success:pct(x.scoreSum,x.scored*100),completionRate:pct(x.cohortCompleted,x.started),answerAccuracy:pct(x.correct,x.answers)});
   // Return every fixed test and every question, including unmeasured rows.
   if(pool==='all'||['main','mini','video'].includes(pool))for(const t of tests.values())if(pool==='all'||t.pool===pool)add(byTest,t.pool+'|'+t.id,()=>({id:t.id,title:t.title,kind:t.pool,...blank(),dropoffs:Array(t.count).fill(0)}));
-  for(const q of questions.values()){const t=tests.get(q.group);if(pool==='all'||t?.pool===pool)add(qStats,q.id,()=>({id:q.id,group:q.group,topic:q.topic,text:q.text,answers:0,correct:0,options:{tr:[0,0,0,0],en:[0,0,0,0],de:[0,0,0,0]}}));}
-  const questionRows=[...qStats.values()].map(q=>({...q,accuracy:pct(q.correct,q.answers),choices:lang==='all'?null:questions.get(q.id).choices[lang]})).sort((a,b)=>b.answers-a.answers||a.id.localeCompare(b.id));
-  return {version:'academy-v1',range,start:new Date(start).toISOString(),end:new Date(end).toISOString(),firstRecorded:firstRecorded?new Date(firstRecorded).toISOString():null,degraded,totalStored:events.length,catalog:{tests:catalog.tests.length,questions:catalog.questions.length,resources:catalog.resources.length,topics:tests.size-catalog.tests.filter(t=>t.pool!=='main').length},metrics:{...metrics(summary),visitors:visitors.size,participants:participants.size,pageViews,printRequests,resourceClicks,videoOpens},daily:[...daily.values()].sort((a,b)=>a.date.localeCompare(b.date)).map(d=>({...d,visitors:d.visitors.size})),tests:[...byTest.values()].map(metrics).sort((a,b)=>b.started-a.started||b.completed-a.completed||a.title.localeCompare(b.title,'tr')),questions:questionRows,resources:[...resourceStats.values()].sort((a,b)=>b.clicks+b.opens-a.clicks-a.opens),languages:[...byLang.values()].map(metrics),groups:[...byGroup.values()].filter(g=>g.code).map(g=>({...metrics(g),visitors:g.visitors.size,preAverage:g.pairCount?Math.round(g.preSum/g.pairCount*10)/10:null,postAverage:g.pairCount?Math.round(g.postSum/g.pairCount*10)/10:null,gain:g.pairCount?Math.round((g.postSum-g.preSum)/g.pairCount*10)/10:null})),availableGroups:[...new Set(events.map(e=>e.group).filter(Boolean))].sort().slice(0,500)};
+  for(const q of selectedQuestions.values()){const t=tests.get(q.group);if(pool==='all'||t?.pool===pool)add(qStats,q.id,()=>({id:q.id,group:q.group,topic:q.topic,text:q.text,answers:0,correct:0,options:{tr:[0,0,0,0],en:[0,0,0,0],de:[0,0,0,0]}}));}
+  const questionRows=[...qStats.values()].map(q=>({...q,accuracy:pct(q.correct,q.answers),choices:lang==='all'?null:selectedQuestions.get(q.id).choices[lang]})).sort((a,b)=>b.answers-a.answers||a.id.localeCompare(b.id));
+  return {version:'academy-v1',bankVersion,range,start:new Date(start).toISOString(),end:new Date(end).toISOString(),firstRecorded:firstRecorded?new Date(firstRecorded).toISOString():null,degraded,totalStored:events.length,catalog:{tests:catalog.tests.length,questions:catalog.questions.length,resources:catalog.resources.length,topics:tests.size-catalog.tests.filter(t=>t.pool!=='main').length},metrics:{...metrics(summary),visitors:visitors.size,participants:participants.size,pageViews,printRequests,resourceClicks,videoOpens},daily:[...daily.values()].sort((a,b)=>a.date.localeCompare(b.date)).map(d=>({...d,visitors:d.visitors.size})),tests:[...byTest.values()].map(metrics).sort((a,b)=>b.started-a.started||b.completed-a.completed||a.title.localeCompare(b.title,'tr')),questions:questionRows,resources:[...resourceStats.values()].sort((a,b)=>b.clicks+b.opens-a.clicks-a.opens),languages:[...byLang.values()].map(metrics),groups:[...byGroup.values()].filter(g=>g.code).map(g=>({...metrics(g),visitors:g.visitors.size,preAverage:g.pairCount?Math.round(g.preSum/g.pairCount*10)/10:null,postAverage:g.pairCount?Math.round(g.postSum/g.pairCount*10)/10:null,gain:g.pairCount?Math.round((g.postSum-g.preSum)/g.pairCount*10)/10:null})),availableGroups:[...new Set(events.filter(e=>eventVersion(e)===bankVersion).map(e=>e.group).filter(Boolean))].sort().slice(0,500)};
  }
  return {collect,report};
 }

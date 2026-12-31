@@ -9,7 +9,7 @@
  const newId=()=>crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);
  const fixedKind=id=>id.startsWith('m-')?'mini':id.startsWith('v-')?'video':'main';
  const standard=q=>q&&standardQuestion500(q.id);
- function emit(type,details={}){return api()?.academy?.({type,...code(),...details});}
+ function emit(type,details={}){return api()?.academy?.({type,bankVersion:document.documentElement.dataset.academyBank||"v8",...code(),...details});}
  function info(s,kind,testId,total,language){
   if(!s||!api()?.academyEnabled?.())return null;
   const c=code(),scope=[c.group,c.phase,language,kind,testId].join('|');

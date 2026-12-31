@@ -201,11 +201,11 @@ export function installSeo(app,dir){
   const heading={tr:'Yeşil Akademi',en:'Green Academy',de:'Grüne Akademie'}[lang];
   const u=origin+'/yesil-akademi/'+suffix;
   let html=readSeoFile(path.join(dir,'public','yesil-akademi','index.html'));
-  html=html.replace(/<html lang="tr">/,'<html lang="'+lang+'" data-lang="'+lang+'">').replace(/<title>[^<]*<\/title>/,'<title>'+esc(title)+'</title>').replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+esc(desc)+'">').replace('id="hero-title">Yeşil Akademi','id="hero-title">'+heading);
+  html=html.replace(/<html lang="tr" data-academy-bank="v9">/,'<html lang="'+lang+'" data-lang="'+lang+'" data-academy-bank="v9">').replace(/<title>[^<]*<\/title>/,'<title>'+esc(title)+'</title>').replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+esc(desc)+'">').replace('id="hero-title">Yeşil Akademi','id="hero-title">'+heading);
   const alt=['tr','en','de','x-default'].map(l=>'<link rel="alternate" hreflang="'+l+'" href="'+origin+'/yesil-akademi/'+(['tr','x-default'].includes(l)?'':'?lang='+l)+'">').join('');
   const social='<meta property="og:type" content="website"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+esc(u)+'"><meta property="og:image" content="'+origin+'/yesil-akademi/assets/hero.webp">';
   html=html.replace('</head>','<link rel="canonical" href="'+esc(u)+'">'+alt+social+'</head>');
-  html=attachAnalytics(html).replace('</head>','<script src="/academy-client.js" defer></script></head>');
+  html=attachAnalytics(html).replace('/analytics.js"','/analytics.js?v=9"').replace('</head>','<script src="/academy-client.js?v=9" defer></script></head>');
   res.set('Cache-Control','public, max-age=300').type('html').send(html);
  });
 
