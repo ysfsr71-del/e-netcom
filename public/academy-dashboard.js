@@ -1,0 +1,64 @@
+(() => {
+ 'use strict';
+ const $=id=>document.getElementById(id),root=$('panel-akademi');if(!root)return;
+ const fmt=n=>Number(n||0).toLocaleString('tr-TR'),pc=n=>n===null||n===undefined?'—':'%'+Number(n).toLocaleString('tr-TR',{maximumFractionDigits:1}),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const kind={main:'Ana test',mini:'Makale',video:'Video',practice:'Tekrar',weekly:'Haftalık',mixed:'Karma',education:'Eğitim',shared:'Paylaşılan',visual:'Görsel'};
+ const locale={tr:'Türkçe',en:'İngilizce',de:'Almanca'};
+ const empty=x=>'<div class="ac-empty">'+esc(x)+'</div>';
+ let data=null,loadedKey='',inflight='',seq=0,qt=null,tt=null,qp=0,tp=0;
+ const norm=s=>String(s??'').toLocaleLowerCase('tr').normalize('NFKD').replace(/\p{M}/gu,'');
+ const dateText=x=>new Date(x).toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'});
+ const shown=()=>!root.hidden&&!$('app').classList.contains('hidden');
+ function reqParams(){const p=new URLSearchParams({range:currentRange,lang:$('acLang').value,pool:$('acPool').value,group:$('acGroup').value});if(currentRange==='custom'){p.set('from',$('fromDate').value);p.set('to',$('toDate').value);}return p;}
+ async function refresh(force=false){
+  if(!shown())return;
+  const p=reqParams(),key=p.toString();if(!force&&(key===inflight||key===loadedKey))return;
+  const n=++seq;inflight=key;$('acStatus').textContent='Akademi ölçümleri yükleniyor…';
+  try{
+   const d=await api('/api/admin/academy?'+key,{cache:'no-store'});if(n!==seq)return;
+   data=d;loadedKey=key;tp=qp=0;render();
+  }catch(e){if(n!==seq)return;$('acStatus').textContent='Veri alınamadı: '+e.message;loadedKey='';$('acCsv').disabled=$('acPrint').disabled=true;}
+  finally{if(n===seq)inflight='';}
+ }
+ function metric(label,value,detail=''){return '<div class="ac-metric"><strong>'+esc(value)+'</strong><span>'+esc(label)+'</span>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div>';}
+ function render(){
+  const d=data,m=d.metrics;
+  $('acCatalog').textContent=fmt(d.catalog.topics)+' ana konu · '+fmt(d.catalog.tests)+' sabit test · '+fmt(d.catalog.questions)+' özgün soru · '+fmt(d.catalog.resources)+' içerik';
+  $('acStatus').textContent=dateText(d.start)+' – '+dateText(d.end)+' · '+(d.firstRecorded?'İlk izinli kayıt: '+dateText(d.firstRecorded):'Henüz izinli Akademi ölçümü bulunmuyor.')+(d.degraded?' · Depo erişimi sınırlı; bazı ölçümler eksik olabilir.':'');
+  $('acMetrics').innerHTML=metric('İzinli ziyaretçi',fmt(m.visitors),'Benzersiz tarayıcı')+metric('Teste katılan',fmt(m.participants))+metric('Test başlangıcı',fmt(m.started))+metric('Tamamlanan test',fmt(m.completed))+metric('Cevaplanan soru',fmt(m.answers))+metric('Ortalama başarı',pc(m.success),fmt(m.scored)+' tam ölçülen deneme')+metric('Tamamlama oranı',pc(m.completionRate),'Başlayan denemeler üzerinden')+metric('Doğru cevap oranı',pc(m.answerAccuracy))+metric('Sayfa görüntüleme',fmt(m.pageViews),'Tüm modlar filtresinde')+metric('Kaynak tıklaması',fmt(m.resourceClicks),'Tüm modlar filtresinde')+metric('Oynatıcı açma',fmt(m.videoOpens),'İzlenme değil · tüm modlar')+metric('Belge yazdırma isteği',fmt(m.printRequests),'Belge adı kaydedilmez');
+  const days=d.daily.slice(-31),max=Math.max(1,...days.map(a=>Math.max(a.started,a.completed)));$('acDailyNote').textContent=d.daily.length>31?'Son 31 kayıtlı gün':'Seçili dönem';
+  $('acDaily').innerHTML=days.length?days.map(x=>'<div class="ac-chart-row"><span>'+esc(x.date.slice(5).split('-').reverse().join('.'))+'</span><div class="ac-chart-bars"><i title="'+fmt(x.started)+' başlangıç" style="width:'+Math.round(x.started/max*100)+'%"></i><i title="'+fmt(x.completed)+' tamamlama" style="width:'+Math.round(x.completed/max*100)+'%"></i></div><span>'+fmt(x.started)+' / '+fmt(x.completed)+'</span></div>').join(''):empty('Henüz ölçülen öğrenme etkinliği yok.');
+  $('acLanguages').innerHTML=d.languages.length?d.languages.map(x=>'<div class="ac-list-row"><div><b>'+esc(locale[x.lang]||x.lang)+'</b><small class="ac-sub">'+fmt(x.started)+' başlangıç · '+fmt(x.answers)+' cevap</small></div><b>'+fmt(x.completed)+' · '+pc(x.success)+'</b></div>').join(''):empty('Henüz dil dağılımı yok.');
+  $('acResources').innerHTML=d.resources.length?d.resources.slice(0,30).map(r=>'<div class="ac-list-row"><div><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a><small class="ac-sub">'+(r.type==='video'?'YouTube':'Yeşil Rehber')+'</small></div><b>'+fmt(r.clicks)+' tıklama'+(r.opens?' · '+fmt(r.opens)+' açma':'')+'</b></div>').join(''):empty('Seçili filtrede kaynak etkileşimi yok.');
+  $('acTraining').innerHTML=d.groups.length?d.groups.map(g=>'<div class="ac-list-row"><div><b>'+esc(g.code)+'</b><small class="ac-sub">'+fmt(g.visitors)+' tarayıcı · '+fmt(g.completed)+' tamamlama · '+fmt(g.pre)+' ön / '+fmt(g.post)+' son</small><small class="ac-sub">Eşleşen deneme: '+fmt(g.pairCount)+' · '+(g.pairCount?pc(g.preAverage)+' → '+pc(g.postAverage):'Henüz eşleşme yok')+'</small></div><b>'+(g.gain===null?'—':(g.gain>0?'+':'')+g.gain.toLocaleString('tr-TR')+' puan')+'</b></div>').join(''):empty('Kodlu eğitim katılımı henüz yok.');
+  const oldGroup=$('acGroup').value;$('acGroup').replaceChildren(new Option('Tüm katılımlar','all'),...d.availableGroups.map(g=>new Option(g,g)));if([...$('acGroup').options].some(o=>o.value===oldGroup))$('acGroup').value=oldGroup;
+  // Keep full fixed-test picker available even when report pool changes.
+  const picker=$('acTrainingTest');if(!picker.options.length||$('acPool').value==='all'){const old=picker.value;picker.replaceChildren(...d.tests.filter(t=>['main','mini','video'].includes(t.kind)).map(t=>new Option(t.title,t.kind+':'+t.id)));if([...picker.options].some(o=>o.value===old))picker.value=old;}
+  $('acCsv').disabled=$('acPrint').disabled=false;renderTests();renderQuestions();
+ }
+ const pageSize=12;
+ function pager(list,page,prev,next,label){let total=Math.max(1,Math.ceil(list.length/pageSize));page=Math.min(Math.max(page,0),total-1);$(prev).disabled=page===0;$(next).disabled=page===total-1;$(label).textContent=(page+1)+' / '+total+' · '+fmt(list.length)+' kayıt';return page;}
+ function testsFiltered(){let v=norm($('acTestSearch').value);return (data?.tests||[]).filter(t=>norm(t.title+' '+(kind[t.kind]||t.kind)+' '+t.id).includes(v));}
+ function renderTests(){const all=testsFiltered();tp=pager(all,tp,'acTestPrev','acTestNext','acTestPage');let slice=all.slice(tp*pageSize,(tp+1)*pageSize);$('acTestRows').innerHTML=slice.length?slice.map((t,i)=>'<tr><td><button class="ac-link" data-ac-test="'+i+'">'+esc(t.title)+'</button><small class="ac-sub">'+esc(kind[t.kind]||t.kind)+'</small></td><td>'+fmt(t.started)+'</td><td>'+fmt(t.completed)+'</td><td>'+pc(t.success)+'</td><td>'+pc(t.completionRate)+'</td><td>'+fmt(t.started-t.cohortCompleted)+'</td></tr>').join(''):'<tr><td colspan="6">Sonuç yok.</td></tr>';root.querySelectorAll('[data-ac-test]').forEach(b=>b.onclick=()=>{let t=slice[+b.dataset.acTest];tt=t.id;$('acTestDetail').textContent=t.title+' · seçili dönemde başlayıp bitmemiş denemeler: '+(t.dropoffs.map((n,i)=>n?(i+1)+'. soru öncesi: '+n:null).filter(Boolean).join(' · ')||'Bekleyen ölçüm yok.')+' (Devam eden denemeler de dahildir; kesin terk olarak yorumlanmamalıdır.)';});}
+ function questionsFiltered(){let v=norm($('acQuestionSearch').value),sort=$('acQuestionSort').value,arr=(data?.questions||[]).filter(q=>norm(q.text+' '+q.id+' '+q.topic).includes(v));if(sort==='wrong')arr=arr.filter(q=>q.answers>0).sort((a,b)=>a.accuracy-b.accuracy||b.answers-a.answers);else if(sort==='all')arr.sort((a,b)=>a.id.localeCompare(b.id));return arr;}
+ function renderQuestions(){let all=questionsFiltered();qp=pager(all,qp,'acQuestionPrev','acQuestionNext','acQuestionPage');let slice=all.slice(qp*pageSize,(qp+1)*pageSize);$('acQuestionRows').innerHTML=slice.length?slice.map((q,i)=>'<tr><td><button class="ac-link" data-ac-question="'+i+'">'+esc(q.text)+'</button><small class="ac-sub">'+esc(q.id)+'</small></td><td>'+fmt(q.answers)+'</td><td>'+fmt(q.correct)+'</td><td>'+fmt(q.answers-q.correct)+'</td><td>'+pc(q.accuracy)+'</td></tr>').join(''):'<tr><td colspan="5">Bu filtrede soru kaydı yok.</td></tr>';
+  root.querySelectorAll('[data-ac-question]').forEach(b=>b.onclick=()=>{let q=slice[+b.dataset.acQuestion];qt=q.id;const l=$('acLang').value;let opts=l==='all'?'<p>Seçenek metinleri ve sıraları dile göre değişir. Ayrıntı için yukarıdan tek dil seç.</p>':q.choices.map((o,i)=>'<div class="ac-detail-row"><span>'+esc(o)+'</span><b>'+fmt(q.options[l][i])+'</b></div>').join('');$('acQuestionDetail').innerHTML='<b>'+esc(q.text)+'</b><p>'+fmt(q.answers)+' cevap · '+pc(q.accuracy)+' doğruluk</p>'+opts;});
+ }
+ for(const id of ['acLang','acPool','acGroup'])$(id).onchange=()=>refresh(true);
+ $('acRefresh').onclick=()=>refresh(true);$('acTestSearch').oninput=()=>{tp=0;renderTests()};$('acQuestionSearch').oninput=$('acQuestionSort').onchange=()=>{qp=0;renderQuestions()};
+ $('acTestPrev').onclick=()=>{tp--;renderTests()};$('acTestNext').onclick=()=>{tp++;renderTests()};$('acQuestionPrev').onclick=()=>{qp--;renderQuestions()};$('acQuestionNext').onclick=()=>{qp++;renderQuestions()};
+ $('acMakeQr').onclick=()=>{
+  const code=$('acTrainingCode').value.trim().toLowerCase(),test=$('acTrainingTest').value;
+  if(!/^[a-z0-9][a-z0-9-]{1,39}$/.test(code)||!/^(main|mini|video):[a-z0-9-]+$/.test(test)){$('acQrStatus').textContent='2–40 karakterli, kişisel bilgi içermeyen kod ve test seç.';return;}
+  const u=new URL('/yesil-akademi/',location.origin);u.searchParams.set('academy_group',code);const phase=$('acTrainingPhase').value;if(phase)u.searchParams.set('academy_phase',phase);if($('acTrainingLang').value!=='tr')u.searchParams.set('lang',$('acTrainingLang').value);u.hash='quiz='+test;
+  try{const QR=window.AcademyQR,qr=new QR(-1,0);qr.addData(u.href);qr.make();const canvas=$('acQrCanvas'),n=qr.getModuleCount(),scale=Math.max(4,Math.floor(360/(n+8)));canvas.width=canvas.height=(n+8)*scale;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#14251d';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale);
+   $('acQrLink').href=$('acQrLink').textContent=u.href;$('acQrOutput').hidden=false;$('acQrStatus').textContent='QR hazır. Ölçüm katılımcı onayıyla başlar.';$('acCopyQr').disabled=$('acSaveQr').disabled=false;
+  }catch{$('acQrStatus').textContent='QR üretilemedi.';}
+ };
+ $('acCopyQr').onclick=async()=>{try{await navigator.clipboard.writeText($('acQrLink').href);$('acQrStatus').textContent='Bağlantı kopyalandı.';}catch{$('acQrStatus').textContent='Bağlantıyı seçerek kopyalayabilirsin.';}};
+ $('acSaveQr').onclick=()=>{const a=document.createElement('a');a.href=$('acQrCanvas').toDataURL('image/png');a.download='enetcom-akademi-egitim-qr.png';a.click();};
+ const cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
+ $('acCsv').onclick=()=>{if(!data)return;const m=data.metrics,rows=[['e-NetCoM Yeşil Akademi Analitiği'],['Dönem',dateText(data.start),dateText(data.end)],['Dil',$('acLang').value,'Havuz',$('acPool').value,'Eğitim',$('acGroup').value],['Özet','İzinli ziyaretçi','Katılımcı','Başlangıç','Tamamlama','Cevap','Başarı %','Tamamlama %','Kaynak tıklaması','Oynatıcı açma','Belge yazdırma isteği'],['Değer',m.visitors,m.participants,m.started,m.completed,m.answers,m.success,m.completionRate,m.resourceClicks,m.videoOpens,m.printRequests],[],['Test','Tür','Başlatılan','Tamamlanan','Skorlanan','Başarı %','Tamamlama %'],...data.tests.map(t=>[t.title,kind[t.kind],t.started,t.completed,t.scored,t.success,t.completionRate]),[],['Soru kimliği','Soru','Cevap','Doğru','Yanlış','Doğruluk %'],...data.questions.map(q=>[q.id,q.text,q.answers,q.correct,q.answers-q.correct,q.accuracy]),[],['Kaynak','Tür','Tıklama','Oynatıcı açma','URL'],...data.resources.map(r=>[r.title,r.type,r.clicks,r.opens,r.url]),[],['Eğitim kodu','Tarayıcı','Tamamlama','Ön test','Son test','Eşleşme','Ön ortalama','Son ortalama','Fark'],...data.groups.map(g=>[g.code,g.visitors,g.completed,g.pre,g.post,g.pairCount,g.preAverage,g.postAverage,g.gain])];let blob=new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='e-NetCoM_Akademi_Analitik.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ $('acPrint').onclick=()=>{document.body.classList.add('ac-print');window.print();};window.addEventListener('afterprint',()=>document.body.classList.remove('ac-print'));
+ window.academyDashboard={refresh:()=>refresh(true)};window.addEventListener('enetcom-panel',e=>{if(e.detail==='akademi')refresh(true)});refresh();
+})();

@@ -5,11 +5,12 @@
   const endpoint = '/api/analytics/event';
   const path = location.pathname.replace(/\/index\.html$/, '/');
   const gallery = path === '/gallery.html';
+  const academyPage = path === '/yesil-akademi/';
   const knownCampaigns = new Set(['ig','instagram','fb','facebook','youtube','yt','x','twitter','linkedin','tiktok','google','bing','yandex','duckduckgo']);
   const campaignValue = new URL(location.href).searchParams.getAll('utm_source');
   const campaignSource = campaignValue.length === 1 && knownCampaigns.has(campaignValue[0]) ? campaignValue[0] : '';
   const database = ['/veritabani.html', '/kaynaklar.html'].includes(path);
-  const sectionOfPage = database ? 'veritabani' : gallery ? 'galeri' :
+  const sectionOfPage = academyPage ? 'yesil-akademi' : database ? 'veritabani' : gallery ? 'galeri' :
     /\/(rehber|guide|ratgeber)\//.test(path) ? 'rehber' :
     path === '/egitimler.html' ? 'egitimler' : path === '/cop31.html' ? 'cop31' :
     /\/(basinda|press|presse)\.html$/.test(path) ? 'basinda' : '';
@@ -53,6 +54,16 @@
       if (beacon && navigator.sendBeacon?.(endpoint, new Blob([payload], {type:'application/json'}))) return;
       fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:true,cache:'no-store'}).catch(() => {});
     } catch {}
+  }
+
+  function academy(details) {
+    if (!academyPage || !enabled || pageHidden || !visitorId) return false;
+    try {
+      const {language, ...event} = details || {};
+      const payload=JSON.stringify({...event,consent:true,visitorId,eventId:id(),lang:language || lang(),device});
+      fetch('/api/academy/event',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:true,cache:'no-store'}).catch(()=>{});
+      return true;
+    } catch { return false; }
   }
 
   function interaction(event) {
@@ -139,6 +150,10 @@
       const url = new URL(location.href);
       send('pageview', gallery ? {target:url.searchParams.has('city') ? galleryKind(url) : 'galeri_dizini'} : {});
     }
+    if (academyPage) {
+      const params=new URL(location.href).searchParams;
+      academy({type:'visit',group:params.get('academy_group')||'',phase:params.get('academy_phase')||''});
+    }
     send('language',{meta:lastLang});
     languageObserver = new MutationObserver(() => {
       const next = lang();
@@ -185,5 +200,5 @@
     pageHidden = false;
     resume();
   });
-  window.enetcomAnalytics = Object.freeze({begin,stop});
+  window.enetcomAnalytics = Object.freeze({begin,stop,academy,academyEnabled:()=>academyPage&&enabled&&!pageHidden});
 })();

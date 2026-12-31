@@ -126,7 +126,7 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
 .dashboard-title .live-pill{margin-left:5px}
 .dashboard-header-actions{flex-shrink:0}
 .dashboard-navigation{position:sticky;top:0;z-index:15;padding:8px 0;margin:-8px 0 12px;background:#0b1b16}
-.dashboard-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:5px;border:1px solid #315147;border-radius:15px;background:#11251e}
+.dashboard-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:5px;border:1px solid #315147;border-radius:15px;background:#11251e}
 .dashboard-tabs .panel-tab{background:transparent;color:#bbd2c7;white-space:normal;min-width:0;min-height:44px;padding:8px 7px;font-size:14px;line-height:1.25}
 .dashboard-tabs .panel-tab:hover{background:#203d31;color:#fff}
 .dashboard-tabs .panel-tab[aria-selected="true"]{background:#baf1d5;color:#0c3122;box-shadow:0 2px 8px #0002}
@@ -183,7 +183,7 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
   .dashboard-title .live-pill{margin:4px 0 0 4px}
   .dashboard-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
   .dashboard-tabs .panel-tab{grid-column:span 2;font-size:.77rem;padding:6px 3px;min-height:40px}
-  .dashboard-tabs .panel-tab:nth-child(n+4){grid-column:span 3}
+  .dashboard-tabs .panel-tab:nth-child(n+4){grid-column:span 2}
   .dashboard-navigation{padding:5px 0;margin-top:-5px}
   .dashboard-period{margin-bottom:16px}
   .dashboard-period summary{padding:9px 11px;gap:6px;font-size:.88rem}
@@ -194,6 +194,7 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
   #panel-ozet .overview-shortcuts{grid-template-columns:minmax(0,1fr);gap:6px}
 }
 </style>
+<link rel="stylesheet" href="/academy-dashboard.css">
 </head>
 <body>
 <div id="login" class="login">
@@ -225,6 +226,7 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
     <button type="button" class="panel-tab" role="tab" id="tab-egitimler" aria-controls="panel-egitimler" aria-selected="false" tabindex="-1" data-dashboard-tab="egitimler">Eğitimler</button>
     <button type="button" class="panel-tab" role="tab" id="tab-ziyaretciler" aria-controls="panel-ziyaretciler" aria-selected="false" tabindex="-1" data-dashboard-tab="ziyaretciler">Ziyaretçiler</button>
     <button type="button" class="panel-tab" role="tab" id="tab-medya" aria-controls="panel-medya" aria-selected="false" tabindex="-1" data-dashboard-tab="medya">Medya ve Basın</button>
+    <button type="button" class="panel-tab" role="tab" id="tab-akademi" aria-controls="panel-akademi" aria-selected="false" tabindex="-1" data-dashboard-tab="akademi">Yeşil Akademi</button>
     <button type="button" class="panel-tab" role="tab" id="tab-raporlar" aria-controls="panel-raporlar" aria-selected="false" tabindex="-1" data-dashboard-tab="raporlar">Raporlar</button>
     </div>
   </nav>
@@ -232,7 +234,7 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
   <details class="dashboard-period" id="dashboardPeriod">
     <summary><span>Analitik dönemi</span><strong id="dashboardPeriodLabel">Son 30 gün</strong></summary>
     <div class="dashboard-period-controls">
-      <p class="small">Site trafiğini ve analitik raporlarını etkiler. Eğitim ve basın toplamları değişmez.</p>
+      <p class="small">Site trafiğini, Yeşil Akademi ölçümlerini ve analitik raporlarını etkiler. Saha eğitimi ve basın toplamları değişmez.</p>
       <div class="toolbar">
 <div class="range">
         <button class="ghost" data-range="24h">24 saat</button>
@@ -275,6 +277,7 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
     <div class="overview-shortcuts">
       <button type="button" data-open-dashboard="egitimler"><strong>Eğitim istatistikleri</strong><span>İller ve katılım dağılımı</span><i aria-hidden="true">→</i></button>
       <button type="button" data-open-dashboard="medya"><strong>Basın ve yayınlar</strong><span>Haber arşivi, TV ve YouTube</span><i aria-hidden="true">→</i></button>
+      <button type="button" data-open-dashboard="akademi"><strong>Yeşil Akademi</strong><span>Test, soru ve içerik analitiği</span><i aria-hidden="true">→</i></button>
       <button type="button" data-open-dashboard="raporlar"><strong>Rapor indir</strong><span>Word, PDF, Excel ve teknik kontrol</span><i aria-hidden="true">→</i></button>
     </div>
   </div>
@@ -370,6 +373,45 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
   </section>
 <section class="dashboard-youtube"><div class="card"><h2>YouTube</h2><div class="list" id="youtube"><div class="row"><span>Yükleniyor…</span></div></div></div></section>
   </div>
+
+<div class="dashboard-panel" id="panel-akademi" role="tabpanel" aria-labelledby="tab-akademi" tabindex="0" hidden>
+ <div class="section-intro"><h2>Yeşil Akademi Analitik</h2><p>Test, soru ve içerik performansını ölç · yalnızca analitik onayı veren tarayıcılardan.</p></div>
+ <section class="card ac-overview">
+  <div class="ac-heading"><div><span class="ac-kicker">ÖĞRENME ANALİTİĞİ</span><h2>Akademi izleme merkezi</h2><p id="acCatalog" class="small">Katalog yükleniyor…</p></div><div class="ac-actions"><a class="ghost ac-jump" href="/yesil-akademi/" target="_blank" rel="noopener">Akademiyi aç ↗</a><button class="ghost" id="acRefresh">↻ Yenile</button></div></div>
+  <div class="ac-filters"><label>Dil<select id="acLang"><option value="all">Tüm diller</option><option value="tr">Türkçe</option><option value="en">English</option><option value="de">Deutsch</option></select></label><label>Test havuzu<select id="acPool"><option value="all">Tüm modlar</option><option value="main">Ana testler</option><option value="mini">Makale mini testleri</option><option value="video">Video testleri</option><option value="practice">Tekrar</option><option value="weekly">Haftalık test</option><option value="mixed">Karma test</option><option value="education">Eğitim modu</option><option value="shared">Paylaşılan set</option><option value="visual">Görsel dedektif</option></select></label><label>Eğitim kodu<select id="acGroup"><option value="all">Tüm katılımlar</option></select></label></div>
+  <p id="acStatus" class="small" role="status">Veri kaynağına bağlanılıyor…</p>
+  <div id="acMetrics" class="ac-metrics" aria-live="polite"></div>
+  <p class="small ac-note">Katılımcı sayısı benzersiz izinli tarayıcıları ifade eder; aynı kişi farklı cihazlarda ayrı sayılabilir. Başarı, tüm cevapları ölçülen tamamlanmış denemelere dayanır. Eski cihaz içi kayıtlar dahil değildir.</p>
+ </section>
+ <div class="ac-columns">
+  <section class="card"><div class="ac-heading"><h2>Günlük öğrenme</h2><span class="small" id="acDailyNote"></span></div><div id="acDaily" class="ac-chart"></div><div class="ac-legend"><span><i></i> Başlatılan</span><span><i></i> Tamamlanan</span></div></section>
+  <section class="card"><h2>Dillere göre katılım</h2><div id="acLanguages"></div><p class="small">Aynı soru kimlikleri üç dilde ortak sayılır. Soru seçeneği ayrıntısı için dili seç.</p></section>
+ </div>
+ <section class="card ac-table-card">
+  <div class="ac-heading"><div><h2>Test performansı</h2><p class="small">80 sabit test ve ek öğrenme modlarının denemeleri.</p></div><input id="acTestSearch" type="search" placeholder="Test veya tür ara" aria-label="Test ara"></div>
+  <div class="ac-scroll"><table class="ac-table"><thead><tr><th>Test</th><th>Başlatılan</th><th>Tamamlanan</th><th>Başarı</th><th>Tamamlama</th><th>Bekleyen</th></tr></thead><tbody id="acTestRows"></tbody></table></div>
+  <div class="ac-pager"><button class="ghost" id="acTestPrev">← Önceki</button><span id="acTestPage"></span><button class="ghost" id="acTestNext">Sonraki →</button></div>
+  <p id="acTestDetail" class="small">Testin adına tıklayarak tamamlanmamış denemelerin son ulaştığı soru dağılımını görebilirsin.</p>
+ </section>
+ <section class="card ac-table-card">
+  <div class="ac-heading"><div><h2>Soru analizi</h2><p class="small">En çok zorlanılan soruları ve seçilen cevapları keşfet.</p></div><div class="ac-actions"><input id="acQuestionSearch" type="search" placeholder="Soru veya kimlik ara" aria-label="Soru ara"><select id="acQuestionSort" aria-label="Soru sıralaması"><option value="most">En çok cevaplanan</option><option value="wrong">En düşük doğruluk</option><option value="all">Soru kimliği</option></select></div></div>
+  <div class="ac-scroll"><table class="ac-table"><thead><tr><th>Soru</th><th>Cevap</th><th>Doğru</th><th>Yanlış</th><th>Doğruluk</th></tr></thead><tbody id="acQuestionRows"></tbody></table></div>
+  <div class="ac-pager"><button class="ghost" id="acQuestionPrev">← Önceki</button><span id="acQuestionPage"></span><button class="ghost" id="acQuestionNext">Sonraki →</button></div>
+  <div id="acQuestionDetail" class="ac-detail small">Soruya tıklayarak seçenek dağılımını aç.</div>
+ </section>
+ <div class="ac-columns">
+  <section class="card"><h2>Kaynak yönlendirmeleri</h2><div id="acResources"></div><p class="small">Kaynak tıklaması veya oynatıcı açma isteği; YouTube izlenme sayısı değildir.</p></section>
+  <section class="card"><h2>Eğitim grupları · Ön test / Son test</h2><div id="acTraining"></div><p class="small">Karşılaştırma, aynı eğitim kodunda aynı test ve dil için her iki aşamayı tamamlamış aynı izinli tarayıcılar üzerinden yapılır; nedensel etki ölçümü değildir.</p></section>
+ </div>
+ <section class="card">
+  <div class="ac-heading"><div><h2>Eğitim bağlantısı ve QR</h2><p class="small">Katılımcı adı kullanmadan eğitim kodu oluştur, aynı testi ön/son aşamada paylaş.</p></div></div>
+  <div class="ac-filters ac-qr-filters"><label>Eğitim kodu<input id="acTrainingCode" maxlength="40" placeholder="ankara-2027-01" pattern="[a-z0-9][a-z0-9-]{1,39}"></label><label>Test<select id="acTrainingTest"></select></label><label>Dil<select id="acTrainingLang"><option value="tr">Türkçe</option><option value="en">English</option><option value="de">Deutsch</option></select></label><label>Aşama<select id="acTrainingPhase"><option value="">Genel katılım</option><option value="pre">Ön test</option><option value="post">Son test</option></select></label></div>
+  <div class="ac-actions"><button class="ghost" id="acMakeQr">Bağlantı ve QR oluştur</button><button class="ghost" id="acCopyQr" disabled>Bağlantıyı kopyala</button><button class="ghost" id="acSaveQr" disabled>QR indir</button></div>
+  <p id="acQrStatus" class="small" role="status"></p><div id="acQrOutput" hidden><canvas id="acQrCanvas" aria-label="Eğitim QR kodu" role="img"></canvas><a id="acQrLink" target="_blank" rel="noopener"></a></div>
+  <p class="small">Ön ve son testte aynı kodu ve testi seç; katılımcı her aşamada yeni deneme başlatmalı. Eğitim koduna kişisel bilgi yazma.</p>
+ </section>
+ <section class="card ac-heading"><div><h2>Rapor dışa aktarımı</h2><p class="small">Mevcut tarih, dil, havuz ve eğitim kodu filtresi uygulanır.</p></div><div class="ac-actions"><button class="ghost" id="acCsv" disabled>↓ Excel uyumlu CSV</button><button class="ghost" id="acPrint" disabled>PDF / Yazdır</button></div></section>
+</div>
   <div class="dashboard-panel" id="panel-raporlar" role="tabpanel" aria-labelledby="tab-raporlar" tabindex="0" hidden>
 <div class="section-intro"><h2>Raporlar ve teknik kontrol</h2><p>Eğitim ve analitik raporlarını indirin veya sitenin teknik durumunu inceleyin.</p></div>
 <section class="card report-box" style="margin-top:14px">
@@ -415,7 +457,8 @@ body{background:radial-gradient(circle at 80% -10%,rgba(100,224,167,.13),transpa
       tab.tabIndex=active?0:-1;
       document.getElementById(tab.getAttribute('aria-controls')).hidden=!active;
     }
-    period.hidden=!['ozet','ziyaretciler','raporlar'].includes(key);
+    period.hidden=!['ozet','ziyaretciler','akademi','raporlar'].includes(key);
+    window.dispatchEvent(new CustomEvent('enetcom-panel',{detail:key}));
     if(navigate){
       if(location.hash!=='#'+key)history.pushState(null,'','#'+key);
       window.scrollTo({top:0,behavior:'instant'});
@@ -452,7 +495,7 @@ function fmt(n){return Number(n||0).toLocaleString("tr-TR");}
 function duration(sec){sec=Number(sec||0);if(sec<60)return sec+" sn";const m=Math.floor(sec/60),s=sec%60;return m+" dk "+(s? s+" sn":"");}
 async function api(url,opt){const r=await fetch(url,opt);if(r.status===401){showLogin();throw new Error("Oturum sona erdi.");}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"İşlem başarısız.");return j;}
 function showLogin(){$("login").classList.remove("hidden");$("app").classList.add("hidden");}
-function showApp(){$("login").classList.add("hidden");$("app").classList.remove("hidden");}
+function showApp(){$("login").classList.add("hidden");$("app").classList.remove("hidden");window.academyDashboard?.refresh();}
 function renderList(id,items,total){
   const el=$(id);
   if(id==="provinceViews") el._items=Array.isArray(items)?items:[];
@@ -873,5 +916,7 @@ const filtered=()=>{
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));function render(){const a=filtered();const cats=['ulusal','yerel','akademik','kurumsal'];const stats=[['Arşiv kaydı',a.length],...cats.map(c=>[({ulusal:'Ulusal basın',yerel:'Yerel basın',akademik:'Akademik',kurumsal:'Kurumsal'})[c],a.filter(x=>x.category===c).length]),['Tekil kaynak',new Set(a.map(x=>x.outlet)).size],['Doğrudan haber bağlantısı yok',a.filter(x=>x.status==='needs-direct-url').length]];$('pressReportSummary').innerHTML=stats.map(([name,num])=>'<div class="education-stat"><div class="label">'+esc(name)+'</div><div class="num">'+num+'</div></div>').join('');$('pressReportNote').textContent=a.length+' kaynak kaydı · '+new Set(a.map(x=>x.group).filter(Boolean)).size+' etiketli yayın grubu. Yalnızca ayı bilinen kayıtlar, tarih filtresi o ayla kesişirse dahil edilir.';}function download(name,body,mime){const url=URL.createObjectURL(new Blob([body],{type:mime}));const link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}const fields=['id','date','outlet','category','city','title','url','source','status','group'];$('pressExportCsv').addEventListener('click',()=>{const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[fields.join(';'),...filtered().map(x=>fields.map(k=>quote(x[k])).join(';'))];download('enetcom-basin-envanteri-'+new Date().toISOString().slice(0,10)+'.csv','\uFEFF'+rows.join('\r\n'),'text/csv;charset=utf-8')});$('pressExportJson').addEventListener('click',()=>download('enetcom-basin-envanteri.json',JSON.stringify({project:'e-NetCoM',generatedAt:new Date().toISOString(),methodology:'Source-listed entries; not independently live-verified. Syndicated stories are distinct placements, not necessarily unique reporting.',filters:{category:$('pressReportCategory').value,from:$('pressReportStart').value,to:$('pressReportEnd').value},records:filtered()},null,2),'application/json;charset=utf-8'));$('pressPrint').addEventListener('click',()=>{const a=filtered();const w=window.open('','_blank');if(!w){alert('Yazdırma penceresi engellendi');return}w.document.write('<!doctype html><html lang="tr"><meta charset="utf-8"><title>e-NetCoM Basın Görünürlük Raporu</title><style>body{font:13px Arial;padding:25px;color:#123}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:7px;overflow-wrap:anywhere}th{background:#e5f6eb}tr{break-inside:avoid}@media print{@page{size:A4 landscape;margin:12mm}}</style><h1>e-NetCoM · Basın ve görünürlük envanteri</h1><p>Rapor tarihi: '+new Date().toLocaleDateString('tr-TR')+' · Kayıt: '+a.length+' · Kamuya açık basın arşivindeki kayıtlar. Her kayıt özgün haber veya doğrulanmış bağlantı değildir.</p><table><thead><tr><th>Tarih</th><th>Mecra</th><th>Kategori</th><th>İl</th><th>Başlık</th><th>Kaynak URL</th><th>Durum</th></tr></thead><tbody>'+a.map(x=>'<tr>'+['date','outlet','category','city','title','url','status'].map(k=>'<td>'+esc(x[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></html>');w.document.close();w.focus();w.print()});['pressReportCategory','pressReportStart','pressReportEnd'].forEach(id=>$(id).addEventListener('change',render));render()})();
 </script>
+<script src="/academy-qr.js"></script>
+<script src="/academy-dashboard.js"></script>
 </body>
 </html>

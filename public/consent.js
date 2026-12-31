@@ -1,10 +1,11 @@
 (() => {
- const id='G-9WNRHMJ93G', key='enetcom_analytics_consent_v2', previousKey='enetcom_analytics_consent_v1';
+ const id='G-9WNRHMJ93G', key='enetcom_analytics_consent_v2', previousKey='enetcom_analytics_consent_v1', academyKey='enetcom_academy_analytics_consent_v1', isAcademy=/^\/yesil-akademi\/$/.test(location.pathname);
  if(document.getElementById('analytics-consent')) return;
  function read(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
  function getConsent(){
   const current=read(key);
-  if(current?.value==='granted'||current?.value==='denied')return current;
+  if(current?.value==='denied')return current;
+  if(current?.value==='granted'){if(!isAcademy)return current;const a=read(academyKey);return ['granted','denied'].includes(a?.value)?a:null;}
   // The old notice only covered Google Analytics: honor refusals, but renew grants.
   return read(previousKey)?.value==='denied'?{value:'denied'}:null;
  }
@@ -14,6 +15,11 @@
   en:{title:'Analytics preference',body:'With your permission, we measure site usage with e-NetCoM statistics and Google Analytics. Measurement begins only after you opt in. We do not track for advertising. You can change your preference later.',yes:'Allow analytics',no:'Do not allow',settings:'Analytics preferences'},
   de:{title:'Analyse-Einstellungen',body:'Mit Ihrer Einwilligung messen wir die Websitenutzung mit e-NetCoM-Statistiken und Google Analytics. Die Messung beginnt erst nach Ihrer Zustimmung. Es gibt kein Werbetracking. Sie können Ihre Wahl später ändern.',yes:'Analyse erlauben',no:'Nicht erlauben',settings:'Analyse-Einstellungen'}
  };
+ if(isAcademy){
+  texts.tr.body='İzin verirseniz test başlangıçları, soru seçenekleri ve doğruluk, test sonuçları, kaynak tıklamaları ve belge yazdırma isteği anonim tarayıcı kimliği ile e-NetCoM analitiğinde ölçülür. Adınız, serbest metin veya önceki ilerlemeniz gönderilmez. Google Analytics de yalnızca onayla çalışır; reklam takibi yapılmaz. Tercihinizi dilediğiniz zaman değiştirebilirsiniz.';
+  texts.en.body='With your permission, e-NetCoM measures quiz starts, selected options and correctness, results, resource clicks and print requests using a pseudonymous browser identifier. Names, free text and previous progress are not uploaded. Google Analytics runs only after consent. No advertising tracking; change your choice at any time.';
+  texts.de.body='Mit Ihrer Einwilligung misst e-NetCoM Quizstarts, Antwortoptionen und Richtigkeit, Ergebnisse, Quellenklicks und Druckanfragen mit einer pseudonymen Browserkennung. Namen, Freitext und frühere Lernfortschritte werden nicht übertragen. Google Analytics läuft nur mit Zustimmung. Keine Werbeverfolgung; die Wahl ist jederzeit änderbar.';
+ }
  window.dataLayer=window.dataLayer||[];
  const gtag=window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
  const options={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
@@ -53,7 +59,7 @@
  }
  function save(value){
   consent={value,at:new Date().toISOString()};
-  try{localStorage.setItem(key,JSON.stringify(consent));}catch{}
+  try{localStorage.setItem(key,JSON.stringify(consent));if(isAcademy)localStorage.setItem(academyKey,JSON.stringify(consent));if(value==='denied')localStorage.removeItem(academyKey);}catch{}
   apply();
   button.focus();
  }
@@ -75,11 +81,17 @@
  document.head.append(css);
  document.body.append(panel);
  (document.querySelector('footer')||document.body).append(button);
+ function mountPanel(){
+  const d=isAcademy&&!panel.hidden?document.querySelector("dialog[open]"):null;
+  const target=d||document.body;
+  if(panel.parentNode!==target)target.append(panel);
+ }
  function render(force=false){
   const t=texts[document.documentElement.dataset.lang||document.documentElement.lang]||texts.tr;
   button.textContent=t.settings;
   panel.hidden=!force&&!!consent;
   button.setAttribute('aria-expanded',String(!panel.hidden));
+  mountPanel();
   panel.innerHTML='<h2 id="consent-title">'+t.title+'</h2><p>'+t.body+'</p>';
   for(const [label,value] of [[t.yes,'granted'],[t.no,'denied']]){
    const b=document.createElement('button');
@@ -90,7 +102,8 @@
   }
  }
  apply();
+ if(isAcademy)new MutationObserver(mountPanel).observe(document.body,{subtree:true,attributes:true,attributeFilter:["open"]});
  new MutationObserver(()=>render(!panel.hidden)).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang','lang']});
- window.addEventListener('storage',event=>{if([key,previousKey,null].includes(event.key)){consent=getConsent();apply();}});
+ window.addEventListener('storage',event=>{if([key,previousKey,academyKey,null].includes(event.key)){consent=getConsent();apply();}});
  window.addEventListener('pageshow',event=>{if(event.persisted){consent=getConsent();apply();}});
 })();

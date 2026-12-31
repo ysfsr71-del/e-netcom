@@ -1,4 +1,5 @@
 import express from "express";
+import {createAcademyAnalytics} from "./academy-analytics.js";
 import { installSeo } from "./seo.js";
 import { readEducationSummary } from "./education-summary.js";
 import OpenAI from "openai";
@@ -465,9 +466,10 @@ function isAdminAuthenticated(req) {
   const match = header.match(new RegExp(`(?:^|;\\s*)${ADMIN_COOKIE}=([^;]+)`));
   if (!match) return false;
 
-  const [issuedAtRaw, signature] = decodeURIComponent(match[1]).split(".");
+  let issuedAtRaw,signature;
+  try{[issuedAtRaw,signature]=decodeURIComponent(match[1]).split(".");}catch{return false;}
   const issuedAt = Number(issuedAtRaw);
-  if (!Number.isFinite(issuedAt) || !signature) return false;
+  if (!Number.isFinite(issuedAt) || !/^[0-9a-f]{64}$/.test(signature||"")) return false;
   if (Date.now() - issuedAt > ADMIN_SESSION_MS || Date.now() < issuedAt) {
     return false;
   }
@@ -900,6 +902,23 @@ function buildAnalyticsStats(range = "30d", fromDate = "", toDate = "") {
 }
 
 ensureAnalyticsStore();
+
+const academyAnalytics=createAcademyAnalytics({directory:ANALYTICS_DIR,catalog:JSON.parse(fs.readFileSync(path.join(__dirname,"academy-catalog.json"),"utf8"))});
+app.post("/api/academy/event",(req,res)=>{
+  // Same-origin telemetry only; never persist IP, user-agent or free-text payloads.
+  if(req.headers["sec-fetch-site"]&&req.headers["sec-fetch-site"]!=="same-origin")return res.status(403).end();
+  if(req.headers.origin){let origin;try{origin=new URL(req.headers.origin);}catch{return res.status(403).end();}
+    if(origin.host!==req.headers.host&&!["enetcomproject.com","www.enetcomproject.com"].includes(origin.hostname))return res.status(403).end();}
+  const result=academyAnalytics.collect(req.body);
+  res.set("Cache-Control","no-store").status(result.status).end();
+});
+app.get("/api/admin/academy",requireAdmin,(req,res)=>{
+  const {range="30d",from="",to="",lang="all",pool="all",group="all"}=req.query;
+  const result=academyAnalytics.report({range,from,to,lang,pool,group});
+  res.set("Cache-Control","private, no-store");
+  if(!result)return res.status(400).json({error:"Geçerli Akademi filtresi seçin."});
+  res.json(result);
+});
 
 app.post("/api/analytics/event", (req, res) => {
   const event = normalizeAnalyticsEvent(req.body);

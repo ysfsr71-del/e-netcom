@@ -195,7 +195,7 @@ export function installSeo(app,dir){
  app.get(['/yesil-akademi','/yesil-akademi/','/yesil-akademi/index.html'],(req,res)=>{
   const lang=['en','de'].includes(req.query.lang)?req.query.lang:'tr';
   const suffix=lang==='tr'?'':'?lang='+lang;
-  if(req.path!=='/yesil-akademi/')return res.redirect(301,'/yesil-akademi/'+suffix);
+  if(req.path!=='/yesil-akademi/'){const params=new URLSearchParams(suffix.slice(1));if(/^[a-z0-9][a-z0-9-]{1,39}$/.test(String(req.query.academy_group||''))){params.set('academy_group',req.query.academy_group);if(['pre','post'].includes(req.query.academy_phase))params.set('academy_phase',req.query.academy_phase);}return res.redirect(301,'/yesil-akademi/'+(params.size?'?'+params:''));}
   const title={tr:'Yeşil Akademi | e-NetCoM',en:'Green Academy | e-NetCoM',de:'Grüne Akademie | e-NetCoM'}[lang];
   const desc={tr:'Çevre ve medya okuryazarlığı için ücretsiz Yeşil Akademi: 20 konu, 80 test, 500 soru; video ve Yeşil Rehber ile etkileşimli öğrenme.',en:'Free Green Academy for environmental and media literacy: 20 topics, 80 quizzes, 500 questions, interactive videos and Green Guide activities.',de:'Kostenlose Grüne Akademie für Umwelt- und Medienkompetenz: 20 Themen, 80 Tests, 500 Fragen und interaktive Video- und Ratgeberübungen.'}[lang];
   const heading={tr:'Yeşil Akademi',en:'Green Academy',de:'Grüne Akademie'}[lang];
@@ -205,6 +205,7 @@ export function installSeo(app,dir){
   const alt=['tr','en','de','x-default'].map(l=>'<link rel="alternate" hreflang="'+l+'" href="'+origin+'/yesil-akademi/'+(['tr','x-default'].includes(l)?'':'?lang='+l)+'">').join('');
   const social='<meta property="og:type" content="website"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+esc(u)+'"><meta property="og:image" content="'+origin+'/yesil-akademi/assets/hero.webp">';
   html=html.replace('</head>','<link rel="canonical" href="'+esc(u)+'">'+alt+social+'</head>');
+  html=attachAnalytics(html).replace('</head>','<script src="/academy-client.js" defer></script></head>');
   res.set('Cache-Control','public, max-age=300').type('html').send(html);
  });
 
