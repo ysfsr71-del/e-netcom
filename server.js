@@ -1167,6 +1167,7 @@ function buildReportWorkbook(range, fromDate, toDate) {
 
 
 const RELEASE_NOTES = [
+["2027-01-01","Yeşil Rehber: Enerji etiketi ve tasarruf iddiaları","Enerji etiketi, kWh karşılaştırması ve tasarruf yüzdelerini sorgulayan üç dilli kaynaklı yazı ve 10 dakikalık sınıf etkinliği yayımlandı. Evde enerji verimliliği rehberi ve Enerji Avcısı testi bağlandı; önceki anket yazısının kart özeti düzeltildi. Üç arşiv 87 yazıya ulaştı."],
 ["2026-12-31","Yeşil Akademi V9 – soru bankası kalite güncellemesi","80 test ve 500 soru kimliği korunarak üç dilde seçenekler dengelendi; senaryo ve hesaplama soruları, açıklamalar ve bağlantılar elden geçirildi. V8 ve V9 soru istatistikleri ayrı izlenir; geçmiş puanlar korunur."],
 ["2026-12-30","Yeşil Akademi","Üç dilde 20 konu, 80 test ve 500 soruluk etkileşimli öğrenme alanı ana sayfaya ve üst menüye eklendi. 20 resmi video kapağı ve sayfa içi oynatıcı, Yeşil Rehber kaynakları, yerel ilerleme ve eğitim seti paylaşımı desteklendi; COP31 Daha Fazla menüsünde korundu."],
 ["2026-12-24", "Kamu spotu yayın sayısı 178 olarak güncellendi", "İki kamu spotunun toplam televizyon yayını 178 olarak güncellendi. Flash Haber güncel listeden çıkarıldı; 7 kanal bilgisi ana sayfa, Proje Çıktıları, basın arşivi ve yönetim panelinde eşitlendi."],
@@ -1306,6 +1307,7 @@ const RELEASE_NOTES = [
 ];
 
 const RELEASE_NOTES_EN = [
+["2027-01-01","Green Guide: Energy labels and savings claims","Published a trilingual article with sources, kWh comparisons, savings-claim checks and a ten-minute classroom exercise. Linked the home-energy guide and Energy Detective quiz; corrected the environmental survey card summary. Each archive now contains 87 articles."],
 ["2026-12-31","Green Academy V9 – question bank quality update","Balanced answer options in all three languages while preserving 80 quizzes and 500 question IDs. Revised scenario and calculation items, explanations and references; version-specific analytics preserve earlier records."],
 ["2026-12-30","Green Academy","Published a trilingual 20-topic, 80-quiz, 500-question learning area with 20 official video covers and inline players, Green Guide references, on-device progress and classroom quiz sharing. Homepage and navigation links added; COP31 moved into More."],
 ["2026-12-24", "Public service spot broadcast total updated to 178", "The two public service spots now show 178 TV broadcasts. Flash Haber was removed from the current list; the homepage, Project Outputs, press archive and admin panel now show 7 channels."],

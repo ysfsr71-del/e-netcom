@@ -506,4 +506,16 @@
     <loc>https://enetcomproject.com/de/ratgeber/umweltbefragungen-absicht-und-verhalten/</loc>
     <image:image><image:loc>https://enetcomproject.com/assets/anket-niyet-davranis.png</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://enetcomproject.com/rehber/enerji-etiketi-tasarruf-iddialari/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/enerji-etiketi-tasarruf-karsilastirma.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/en/guide/energy-label-savings-claims/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/enerji-etiketi-tasarruf-karsilastirma.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://enetcomproject.com/de/ratgeber/energielabel-sparversprechen-pruefen/</loc>
+    <image:image><image:loc>https://enetcomproject.com/assets/enerji-etiketi-tasarruf-karsilastirma.png</image:loc></image:image>
+  </url>
 </urlset>
